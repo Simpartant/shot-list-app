@@ -1,12 +1,16 @@
 import type { Ref } from "react";
 import type { Shot } from "@/lib/shots/suggestions";
+import type { Crew } from "@/lib/shots/shooting";
 import { CompositionNote, ThirdsGrid } from "./composition-guide";
 import { ShotFrame } from "./shot-frame";
+import { ShotHow } from "./shot-how";
 
 const focus = "focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-plum";
 
 type Props = {
+  shots: Shot[];
   shot: Shot;
+  crew: Crew;
   number: number;
   done: boolean;
   grid: boolean;
@@ -15,7 +19,7 @@ type Props = {
   onToggle: () => void;
 };
 
-export function ShotDetail({ shot, number, done, grid, headingRef, onGrid, onToggle }: Props) {
+export function ShotDetail({ shots, shot, crew, number, done, grid, headingRef, onGrid, onToggle }: Props) {
   return (
     <article aria-labelledby="shot-title">
       <div className="rounded-xl bg-screen p-2 sm:p-3 lg:max-w-[max(24rem,calc((100dvh-28rem)*16/9))]">
@@ -30,12 +34,7 @@ export function ShotDetail({ shot, number, done, grid, headingRef, onGrid, onTog
       <p className="mt-1 text-sm text-muted max-lg:sr-only">
         {shot.size} · {shot.angle} · {shot.seconds} giây
       </p>
-      <dl>
-        <dt className="mt-3 text-sm font-semibold text-muted">Quay gì</dt>
-        <dd className="text-lg">{shot.what}</dd>
-        <dt className="mt-3 text-sm font-semibold text-muted">Cách quay</dt>
-        <dd>{shot.how}</dd>
-      </dl>
+      <ShotHow shots={shots} shot={shot} crew={crew} />
       <CompositionNote id={shot.layout} note={shot.composition} />
       <div className="mt-4 flex flex-wrap items-center gap-3">
         <button type="button" onClick={onToggle} className={`${focus} h-12 cursor-pointer rounded-lg px-5 font-semibold ${done ? "border-2 border-plum text-plum" : "bg-gold text-ink"}`}>

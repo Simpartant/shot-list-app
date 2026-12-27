@@ -1,6 +1,6 @@
 export type PlaceType =
   | "cafe" | "beach" | "street" | "indoor" | "nature"
-  | "market" | "temple" | "lake" | "landmark";
+  | "market" | "temple" | "church" | "lake" | "landmark";
 
 const KEYWORDS: Record<PlaceType, string[]> = {
   cafe: ["cà phê", "cafe", "café", "coffee"],
@@ -9,7 +9,8 @@ const KEYWORDS: Record<PlaceType, string[]> = {
   indoor: ["trong nhà", "phòng khách", "phòng ngủ", "nhà bếp", "căn hộ", "studio"],
   nature: ["rừng", "núi", "ngọn đồi", "đồi chè", "công viên", "thác", "suối", "vườn"],
   market: ["chợ"],
-  temple: ["chùa", "đền", "nhà thờ"],
+  temple: ["chùa", "đền", "nhà thờ họ", "nhà thờ tổ", "từ đường", "đền thánh trần", "đền thánh mẫu"],
+  church: ["nhà thờ", "giáo xứ", "giáo họ", "đền thánh", "vương cung thánh đường"],
   lake: ["hồ", "bờ hồ", "hồ nước"],
   landmark: ["tòa nhà", "bảo tàng", "cây cầu", "ngọn tháp"],
 };
@@ -26,6 +27,7 @@ export function detectPlaceType(input: string): PlaceType | null {
   const words = tokenize(input);
   let found: PlaceType | null = null;
   let foundAt = words.length;
+  let foundLength = 0;
 
   for (const [type, keywords] of Object.entries(KEYWORDS) as [PlaceType, string[]][]) {
     for (const keyword of keywords) {
@@ -39,9 +41,10 @@ export function detectPlaceType(input: string): PlaceType | null {
         if (keyword === "hồ" && (words[start + 1] === "chí" || words[start - 1] === "đường")) return false;
         return matches && !(keyword === "phố" && stripMarks(words[start - 1] ?? "") === "thanh");
       });
-      if (at !== -1 && at < foundAt) {
+      if (at !== -1 && (at < foundAt || (at === foundAt && parts.length > foundLength))) {
         found = type;
         foundAt = at;
+        foundLength = parts.length;
       }
     }
   }

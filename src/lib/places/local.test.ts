@@ -62,7 +62,7 @@ test("tải lỗi thì lần sau tải lại", async () => {
 test("danh sách thật đủ 34 tỉnh, đủ 6 loại, không trùng, tìm được nơi quen thuộc", async () => {
   const real = (await vi.importActual<{ default: PlaceData }>("./places.json")).default;
   expect(real.areas).toHaveLength(34);
-  expect(new Set(real.places.map(([, , type]) => type))).toEqual(new Set(["temple", "market", "beach", "lake", "nature", "landmark"]));
+  expect(new Set(real.places.map(([, , type]) => type))).toEqual(new Set(["temple", "church", "market", "beach", "lake", "nature", "landmark"]));
   expect(new Set(real.places.map(([name, area]) => `${name}|${area}`)).size).toBe(real.places.length);
   expect(real.famous).toBeGreaterThan(0);
   for (const typed of ["ben th", "bến th"]) expect(buildPlaceIndex(real).search(typed)[0].name).toBe("Chợ Bến Thành");

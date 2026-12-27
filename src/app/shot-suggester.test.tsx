@@ -249,3 +249,14 @@ test("màn rộng: chi tiết nằm ngoài danh sách và chỉ có một bản"
   expect(screen.getAllByRole("article")).toHaveLength(1);
   expect(screen.getByRole("list", { name: "Danh sách cảnh" }).contains(screen.getByRole("article"))).toBe(false);
 });
+
+test("màn rộng: bấm lại cảnh đang chọn rồi gõ thì focus không bị cướp", () => {
+  vi.stubGlobal("matchMedia", (query: string) => ({ matches: query.includes("min-width"), addEventListener() {}, removeEventListener() {} }));
+  render(<ShotSuggester />);
+  submit("bãi biển");
+  fireEvent.click(screen.getByRole("button", { name: /^1\. / }));
+  const box = screen.getByLabelText("Địa điểm quay");
+  box.focus();
+  fireEvent.change(box, { target: { value: "bãi biển a" } });
+  expect(document.activeElement).toBe(box);
+});

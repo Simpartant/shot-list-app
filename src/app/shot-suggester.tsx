@@ -38,7 +38,8 @@ export function ShotSuggester() {
   const headingRef = useRef<HTMLHeadingElement>(null);
   const rows = useRef(new Map<ShotId, HTMLLIElement>());
   // Chỉ cuộn và chuyển focus sau thao tác chọn cảnh, không làm khi mới có kết quả.
-  const after = useRef<{ id: ShotId; focus: boolean } | null>(null);
+  // Mỗi lần bấm là một object mới, nên chọn lại cảnh đang chọn vẫn chạy ngay.
+  const [jump, setJump] = useState<{ id: ShotId; focus: boolean } | null>(null);
 
   const shots = result ? visibleShots(result.shots, filter) : [];
   const selected = shots.find((shot) => shot.id === selectedId);
@@ -46,12 +47,10 @@ export function ShotSuggester() {
   if (result && !selected) setSelectedId(defaultShot(shots, done));
 
   useLayoutEffect(() => {
-    const wanted = after.current;
-    if (!wanted) return;
-    after.current = null;
-    rows.current.get(wanted.id)?.scrollIntoView?.({ block: wide ? "nearest" : "start" });
-    if (wanted.focus) headingRef.current?.focus({ preventScroll: true });
-  });
+    if (!jump) return;
+    rows.current.get(jump.id)?.scrollIntoView?.({ block: isWide() ? "nearest" : "start" });
+    if (jump.focus) headingRef.current?.focus({ preventScroll: true });
+  }, [jump]);
 
   function reset(next: Result) {
     setFilter("all");
@@ -100,7 +99,7 @@ export function ShotSuggester() {
   function select(shot: Shot, keyboard: boolean) {
     if (filter !== "all" && shot.group !== filter) setFilter("all");
     setSelectedId(shot.id);
-    after.current = { id: shot.id, focus: keyboard && wide };
+    setJump({ id: shot.id, focus: keyboard && wide });
   }
 
   function changeFilter(next: Filter) {
@@ -241,7 +240,7 @@ export function ShotSuggester() {
                   );
                 })}
               </ol>
-              {wide && <div className="sticky top-4 max-h-[calc(100dvh-2rem)] overflow-y-auto p-1">{detail}</div>}
+              {wide && <div key={selected?.id} className="sticky top-4 max-h-[calc(100dvh-2rem)] overflow-y-auto p-1">{detail}</div>}
             </div>
             {result.photoQuery && <ReferencePhotos query={result.photoQuery} />}
           </section>

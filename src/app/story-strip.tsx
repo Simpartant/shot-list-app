@@ -33,7 +33,7 @@ export function StoryStrip({ shots, done, selected, filter, onSelect, onFilter }
             aria-label={`Cảnh ${i + 1}: ${shot.title}, ${shot.seconds} giây${done.has(shot.id) ? ", đã quay" : ""}`}
             onClick={() => onSelect(shot)}
             style={{ flexGrow: shot.seconds }}
-            className={`${color[shot.group]} ${focus} flex h-11 min-w-6 basis-0 cursor-pointer flex-col items-center justify-center rounded text-sm leading-none font-semibold text-ink aria-[current]:ring-3 aria-[current]:ring-white aria-[current]:ring-inset`}
+            className={`${color[shot.group]} ${focus} flex h-11 min-w-6 basis-0 cursor-pointer flex-col items-center justify-center rounded text-sm leading-none font-semibold text-ink aria-[current]:ring-3 aria-[current]:ring-ink aria-[current]:ring-inset`}
           >
             {i + 1}
             {done.has(shot.id) && <span aria-hidden="true">✓</span>}

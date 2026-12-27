@@ -92,7 +92,7 @@ const findPlace = async (value: string) => {
 test("chọn địa điểm bằng bàn phím thì có gợi ý đúng loại và ảnh", async () => {
   render(<ShotSuggester />);
   await findPlace("Chợ Lạ");
-  await screen.findByRole("option");
+  await screen.findByRole("option", { name: /^(?!Tìm)/ });
   fireEvent.keyDown(input(), { key: "ArrowDown" });
   fireEvent.keyDown(input(), { key: "Enter" });
   expect(screen.getByRole("heading", { level: 2 }).textContent).toBe("Chợ Bến Thành");
@@ -129,7 +129,7 @@ test("mất mạng thì báo, vẫn gửi tay được", async () => {
 test("gửi lại địa điểm vừa chọn thì giữ loại, ảnh và chỉ tìm ảnh theo tên", async () => {
   render(<ShotSuggester />);
   await findPlace("Chợ Lạ");
-  fireEvent.click(await screen.findByRole("option"));
+  fireEvent.click(await screen.findByRole("option", { name: /^(?!Tìm)/ }));
   await screen.findByAltText("Cho");
   chooseType("landmark");
   fireEvent.submit(input().closest("form")!);
@@ -375,14 +375,14 @@ test("chưa đủ 3 ký tự hoặc có trong danh sách thì không có nút t�
   type("ab");
   expect(searchButton()).toBeNull();
   type("ben th");
-  await screen.findByRole("option");
+  await screen.findByRole("option", { name: /^(?!Tìm)/ });
   expect(searchButton()).toBeNull();
 });
 
 test("gõ thì gợi ý ngay từ danh sách, không gọi ra ngoài", async () => {
   render(<ShotSuggester />);
   type("ben th");
-  expect((await screen.findByRole("option")).textContent).toBe("Chợ Bến ThànhChợ · TP HCM");
+  expect((await screen.findByRole("option", { name: /^(?!Tìm)/ })).textContent).toBe("Chợ Bến ThànhChợ · TP HCM");
   expect(fetchMock).not.toHaveBeenCalled();
 });
 
@@ -396,7 +396,7 @@ test.each([
 ])("chọn từ danh sách: %s → 9 cảnh đúng loại", async (typed, name, placeType) => {
   render(<ShotSuggester />);
   type(typed);
-  fireEvent.click(await screen.findByRole("option"));
+  fireEvent.click(await screen.findByRole("option", { name: /^(?!Tìm)/ }));
   expect(screen.getByRole("heading", { level: 2 }).textContent).toBe(name);
   expect(typeSelect().value).toBe(placeType);
   expect(screen.getAllByRole("listitem")).toHaveLength(9);
@@ -411,7 +411,7 @@ test("bấm tìm thì kết quả Nominatim thay danh sách, sửa chữ thì qu
   expect(await screen.findByText("Chợ Bến Đò")).toBeTruthy();
   expect(screen.queryByText("Chợ Bến Thành")).toBeNull();
   type("cho ben th");
-  expect(screen.getByRole("option").textContent).toContain("Chợ Bến Thành");
+  expect(screen.getAllByRole("option")[0].textContent).toContain("Chợ Bến Thành");
 });
 
 test("không có trong danh sách thì hiện nút tìm", async () => {
@@ -419,7 +419,7 @@ test("không có trong danh sách thì hiện nút tìm", async () => {
   type("quán cà phê lạ");
   expect(await screen.findByText("Chưa có trong danh sách.")).toBeTruthy();
   fireEvent.click(searchButton()!);
-  expect(await screen.findByRole("option")).toBeTruthy();
+  expect(await screen.findByRole("option", { name: /^(?!Tìm)/ })).toBeTruthy();
   expect(screen.queryByText("Chưa có trong danh sách.")).toBeNull();
   expect(searchButton()).toBeNull();
 });
@@ -437,4 +437,56 @@ test("quá 10 giây thì báo không tìm được và cho tìm lại", async ()
   expect(screen.getByText(/Không tìm được địa điểm/)).toBeTruthy();
   expect(searchButton()).toBeTruthy();
   vi.useRealTimers();
+});
+
+const enter = () => fireEvent.keyDown(input(), { key: "Enter" });
+const shotsShown = () => screen.queryByRole("heading", { level: 2 });
+
+test("Enter khi đang gõ thì tìm địa điểm, Enter lần nữa lấy dòng đầu", async () => {
+  render(<ShotSuggester />);
+  type("Chợ Lạ");
+  expect(enter()).toBe(false);
+  expect(shotsShown()).toBeNull();
+  await screen.findByRole("option", { name: /Chợ Bến Thành/ });
+  enter();
+  expect(shotsShown()?.textContent).toBe("Chợ Bến Thành");
+});
+
+test.each([
+  ["không thấy gì", async () => Response.json([])],
+  ["mất mạng", async () => Promise.reject(new TypeError("offline"))],
+])("%s thì Enter lần nữa ra gợi ý theo chữ đã gõ", async (_case, reply) => {
+  fetchMock.mockImplementationOnce(reply);
+  render(<ShotSuggester />);
+  type("biển lạ");
+  enter();
+  await screen.findByText(/Không (thấy|tìm được) địa điểm/);
+  expect(enter()).toBe(true);
+  expect(fetchMock).toHaveBeenCalledTimes(1);
+});
+
+test("dưới 3 ký tự thì Enter không tìm địa điểm", () => {
+  render(<ShotSuggester />);
+  type("hồ");
+  expect(enter()).toBe(true);
+  expect(fetchMock).not.toHaveBeenCalled();
+});
+
+test.each([
+  ["bấm vào", () => fireEvent.click(screen.getByRole("option", { name: "Tìm “ben th” trên bản đồ" }))],
+  [
+    "phím mũi tên rồi Enter",
+    () => {
+      fireEvent.keyDown(input(), { key: "ArrowUp" });
+      enter();
+    },
+  ],
+])("dòng Tìm trên bản đồ: %s thì tìm thêm", async (_case, use) => {
+  fetchMock.mockImplementationOnce(async () => Response.json([{ name: "Bến Thượng", category: "amenity", type: "cafe" }]));
+  render(<ShotSuggester />);
+  type("ben th");
+  await screen.findByRole("option", { name: /Chợ Bến Thành/ });
+  use();
+  expect(await screen.findByRole("option", { name: /Bến Thượng/ })).toBeTruthy();
+  expect(screen.queryByRole("option", { name: /trên bản đồ/ })).toBeNull();
 });

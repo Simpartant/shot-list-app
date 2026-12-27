@@ -8,6 +8,7 @@ test.each([
   ["amenity", "marketplace", "market"],
   ["amenity", "place_of_worship", "temple"],
   ["natural", "water", "lake"],
+  ["water", "lake", "lake"],
   ["man_made", "bridge", "landmark"],
   ["leisure", "park", "nature"],
   ["tourism", "hotel", "indoor"],

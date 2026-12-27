@@ -10,12 +10,12 @@ const KEYWORDS: Record<PlaceType, string[]> = {
   nature: ["rừng", "núi", "ngọn đồi", "đồi chè", "công viên", "thác", "suối", "vườn"],
   market: ["chợ"],
   temple: ["chùa", "đền", "nhà thờ"],
-  lake: ["bờ hồ", "hồ nước"],
+  lake: ["hồ", "bờ hồ", "hồ nước"],
   landmark: ["tòa nhà", "bảo tàng", "cây cầu", "ngọn tháp"],
 };
 
 // Bỏ dấu thì thành từ thông dụng khác ("cho", "chua", "den"), nên bắt buộc gõ đúng dấu.
-const ACCENT_REQUIRED = new Set(["chợ", "chùa", "đền"]);
+const ACCENT_REQUIRED = new Set(["chợ", "chùa", "đền", "hồ"]);
 
 const tokenize = (text: string) =>
   text.normalize("NFC").toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
@@ -39,6 +39,8 @@ export function detectPlaceType(input: string): PlaceType | null {
           window.length === parts.length &&
           parts.every((part, i) => window[i] === (unaccented ? stripMarks(part) : part));
         // "thành phố" là tên đơn vị hành chính, không phải đường phố.
+        // "Hồ" còn là họ người: "Hồ Chí Minh", "đường Hồ Tùng Mậu".
+        if (keyword === "hồ" && (words[start + 1] === "chí" || words[start - 1] === "đường")) return false;
         return matches && !(keyword === "phố" && stripMarks(words[start - 1] ?? "") === "thanh");
       });
       if (at !== -1 && at < foundAt) {

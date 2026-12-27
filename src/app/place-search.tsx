@@ -17,10 +17,11 @@ export function PlaceSearch({ value, onChange, onPick, inputRef, error }: Props)
   const [query, setQuery] = useState("");
   const [found, setFound] = useState<{ query: string; places: Place[]; failed: boolean } | null>(null);
   const [active, setActive] = useState(-1);
+  const [open, setOpen] = useState(false);
 
   const wanted = query.trim();
   const current = wanted.length >= 3 && found?.query === wanted ? found : null;
-  const places = current?.places ?? [];
+  const places = open ? (current?.places ?? []) : [];
 
   useEffect(() => {
     if (wanted.length < 3) return;
@@ -28,7 +29,6 @@ export function PlaceSearch({ value, onChange, onPick, inputRef, error }: Props)
     const timer = setTimeout(async () => {
       try {
         setFound({ query: wanted, places: await searchPlaces(wanted, controller.signal), failed: false });
-        setActive(-1);
       } catch {
         if (!controller.signal.aborted) setFound({ query: wanted, places: [], failed: true });
       }
@@ -41,6 +41,7 @@ export function PlaceSearch({ value, onChange, onPick, inputRef, error }: Props)
 
   function pick(place: Place) {
     setQuery("");
+    setOpen(false);
     onPick(place);
   }
 
@@ -50,12 +51,12 @@ export function PlaceSearch({ value, onChange, onPick, inputRef, error }: Props)
       if (event.key === "Enter") event.preventDefault();
       return;
     }
-    if (event.key === "Escape") setQuery("");
+    if (event.key === "Escape") setOpen(false);
     if (event.key === "Enter") {
       if (places[active]) {
         event.preventDefault();
         pick(places[active]);
-      } else setQuery("");
+      } else setOpen(false);
       return;
     }
     if (!places.length || (event.key !== "ArrowDown" && event.key !== "ArrowUp")) return;
@@ -78,10 +79,12 @@ export function PlaceSearch({ value, onChange, onPick, inputRef, error }: Props)
         onChange={(event) => {
           setQuery(event.target.value);
           setActive(-1);
+          setOpen(true);
           onChange(event.target.value);
         }}
         onKeyDown={handleKeyDown}
-        onBlur={() => setQuery("")}
+        onBlur={() => setOpen(false)}
+        onFocus={() => setOpen(true)}
         maxLength={100}
         placeholder="Ví dụ: Chợ Bến Thành"
         autoComplete="off"
@@ -120,13 +123,17 @@ export function PlaceSearch({ value, onChange, onPick, inputRef, error }: Props)
           {error}
         </p>
       )}
-      {current && !places.length && (
+      {current && !current.places.length && (
         <p role="status" className="mt-2 text-sm">
           {current.failed ? "Không tìm được địa điểm lúc này." : "Không thấy địa điểm nào."} Bạn vẫn có thể bấm “Gợi ý góc quay”.
         </p>
       )}
       <p id="location-note" className="mt-2 text-sm">
-        Chữ bạn gõ được gửi tới Photon để tìm địa điểm. Dữ liệu © OpenStreetMap.
+        Chữ bạn gõ được gửi tới Photon để tìm địa điểm. Dữ liệu ©{" "}
+        <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="underline">
+          OpenStreetMap
+        </a>
+        .
       </p>
     </div>
   );

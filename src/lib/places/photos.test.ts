@@ -12,11 +12,11 @@ test("xếp theo độ liên quan, lấy chữ thuần cho tác giả, bỏ link
     query: {
       pages: {
         b: page(2, "https://upload.wikimedia.org/b.jpg", ""),
-        a: page(1, "https://upload.wikimedia.org/a.jpg", '<a href="x">An <b>Nguyễn</b></a>'),
+        a: page(1, "https://upload.wikimedia.org/a.jpg", '<a href="x">An <b>Nguyễn</b></a> &amp; B&#225;'),
         c: page(3, "javascript:alert(1)", "x"),
       },
     },
   });
-  expect(photos.map((p) => [p.src.slice(-5), p.author])).toEqual([["a.jpg", "An Nguyễn"], ["b.jpg", "Không rõ tác giả"]]);
+  expect(photos.map((p) => [p.src.slice(-5), p.author])).toEqual([["a.jpg", "An Nguyễn & Bá"], ["b.jpg", "Không rõ tác giả"]]);
   expect(parsePhotos({})).toEqual([]);
 });

@@ -31,7 +31,12 @@ export function ReferencePhotos({ query }: { query: string }) {
               <img src={photo.src} alt={photo.title} loading="lazy" className="aspect-video w-full rounded-sm border-2 border-pencil object-cover" />
             </a>
             <figcaption className="mt-1 text-xs break-words text-muted">
-              {photo.author} · {photo.license}
+              {photo.author} ·{" "}
+              {photo.licenseUrl ? (
+                <a href={photo.licenseUrl} target="_blank" rel="noopener noreferrer" className="underline">{photo.license}</a>
+              ) : (
+                photo.license
+              )}
             </figcaption>
           </figure>
         ))}

@@ -1,4 +1,4 @@
-export type Photo = { src: string; page: string; title: string; author: string; license: string };
+export type Photo = { src: string; page: string; title: string; author: string; license: string; licenseUrl: string | null };
 
 type Page = {
   index: number;
@@ -10,7 +10,19 @@ type Page = {
   }[];
 };
 
-const plain = (html = "") => html.replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
+const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
+
+// Kết quả chỉ được React hiển thị dạng chữ, không chèn làm HTML.
+const plain = (html = "") =>
+  html
+    .replace(/<[^>]*>/g, "")
+    .replace(/&(#x[\da-f]+|#\d+|\w+);/gi, (all, code: string) => {
+      if (code[0] !== "#") return ENTITIES[code] ?? all;
+      const n = Number(code[1].toLowerCase() === "x" ? `0${code.slice(1)}` : code.slice(1));
+      return n <= 0x10ffff ? String.fromCodePoint(n) : all;
+    })
+    .replace(/\s+/g, " ")
+    .trim();
 
 export function parsePhotos(data: unknown): Photo[] {
   const pages = Object.values((data as { query?: { pages?: Record<string, Page> } } | null)?.query?.pages ?? {});
@@ -19,7 +31,9 @@ export function parsePhotos(data: unknown): Photo[] {
     .flatMap(({ title, imageinfo }) => {
       const info = imageinfo?.[0];
       if (!info?.thumburl?.startsWith("https://") || !info.descriptionurl?.startsWith("https://")) return [];
+      const licenseUrl = info.extmetadata?.LicenseUrl?.value;
       return [{
+        licenseUrl: licenseUrl?.startsWith("http") ? licenseUrl : null,
         src: info.thumburl,
         page: info.descriptionurl,
         title: title.replace(/^File:|\.\w+$/g, ""),

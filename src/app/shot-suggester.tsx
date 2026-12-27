@@ -37,12 +37,19 @@ export function ShotSuggester() {
       inputRef.current?.focus();
       return;
     }
+    // Gửi lại đúng địa điểm đang xem thì giữ loại đã chọn và ảnh.
+    if (value === result?.location) {
+      setError("");
+      if (window.matchMedia?.("(pointer: coarse)").matches) inputRef.current?.blur();
+      return;
+    }
     show(value);
   }
 
   function handlePick(place: Place) {
     setLocation(place.name);
-    show(place.name, place.type, `${place.name} ${place.area.split(",")[0]}`.trim());
+    // Thêm tên khu vực vào truy vấn thì Commons thường không trả ảnh nào.
+    show(place.name, place.type, place.name);
   }
 
   const shots = result?.shots.filter((shot) => filter === "all" || shot.subject === filter) ?? [];

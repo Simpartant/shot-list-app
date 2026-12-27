@@ -103,3 +103,25 @@ test("mất mạng thì báo, vẫn gửi tay được", async () => {
   fireEvent.submit(screen.getByRole("combobox").closest("form")!);
   expect(screen.getAllByRole("listitem")).toHaveLength(5);
 });
+
+test("gửi lại địa điểm vừa chọn thì giữ loại, ảnh và chỉ tìm ảnh theo tên", async () => {
+  render(<ShotSuggester />);
+  type("Chợ Bến");
+  fireEvent.click(await screen.findByRole("option"));
+  await screen.findByAltText("Cho");
+  fireEvent.click(screen.getByRole("button", { name: "Công trình" }));
+  fireEvent.submit(screen.getByRole("combobox").closest("form")!);
+  expect(screen.getByRole("button", { name: "Công trình" }).getAttribute("aria-pressed")).toBe("true");
+  expect(screen.getByAltText("Cho")).toBeTruthy();
+  const url = new URL(fetchMock.mock.calls.at(-1)![0]);
+  expect(url.searchParams.get("gsrsearch")).toBe("Chợ Bến Thành filetype:bitmap");
+});
+
+test("rời ô nhập không làm mất thông báo (nút gửi không bị nhảy)", async () => {
+  fetchMock.mockRejectedValueOnce(new TypeError("offline"));
+  render(<ShotSuggester />);
+  type("bãi biển");
+  await screen.findByText(/Không tìm được địa điểm/);
+  fireEvent.blur(screen.getByRole("combobox"));
+  expect(screen.getByText(/Không tìm được địa điểm/)).toBeTruthy();
+});

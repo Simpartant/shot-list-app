@@ -1,7 +1,7 @@
 import type { Ref } from "react";
 import type { Shot } from "@/lib/shots/suggestions";
 import type { Crew } from "@/lib/shots/shooting";
-import { CompositionNote, ThirdsGrid } from "./composition-guide";
+import { CompositionNote, CompositionOverlay } from "./composition-guide";
 import { ShotFrame } from "./shot-frame";
 import { ShotHow } from "./shot-how";
 
@@ -13,19 +13,19 @@ type Props = {
   crew: Crew;
   number: number;
   done: boolean;
-  grid: boolean;
+  guides: boolean;
   headingRef: Ref<HTMLHeadingElement>;
-  onGrid: () => void;
+  onGuides: () => void;
   onToggle: () => void;
 };
 
-export function ShotDetail({ shots, shot, crew, number, done, grid, headingRef, onGrid, onToggle }: Props) {
+export function ShotDetail({ shots, shot, crew, number, done, guides, headingRef, onGuides, onToggle }: Props) {
   return (
     <article aria-labelledby="shot-title">
       <div className="rounded-xl bg-screen p-2 sm:p-3 lg:max-w-[max(24rem,calc((100dvh-28rem)*16/9))]">
         <div className="relative overflow-hidden rounded">
           <ShotFrame id={shot.id} />
-          {grid && <ThirdsGrid />}
+          {guides && <CompositionOverlay shot={shot} />}
         </div>
       </div>
       <h3 id="shot-title" ref={headingRef} tabIndex={-1} className={`${focus} mt-3 font-display text-2xl font-extrabold text-balance max-lg:sr-only`}>
@@ -40,11 +40,11 @@ export function ShotDetail({ shots, shot, crew, number, done, grid, headingRef, 
         <button type="button" onClick={onToggle} className={`${focus} h-12 cursor-pointer rounded-lg px-5 font-semibold ${done ? "border-2 border-plum text-plum" : "bg-gold text-ink"}`}>
           {done ? "Bỏ dấu đã quay" : "Đánh dấu đã quay"}
         </button>
-        <button type="button" aria-pressed={grid} onClick={onGrid} className={`${focus} group flex min-h-11 cursor-pointer items-center gap-2 rounded-lg text-sm font-medium`}>
+        <button type="button" aria-pressed={guides} onClick={onGuides} className={`${focus} group flex min-h-11 cursor-pointer items-center gap-2 rounded-lg text-sm font-medium`}>
           <span aria-hidden="true" className="flex h-6 w-10 shrink-0 items-center rounded-full bg-muted p-0.5 group-aria-pressed:justify-end group-aria-pressed:bg-plum">
             <span className="size-5 rounded-full bg-white" />
           </span>
-          Lưới một phần ba trên mọi hình
+          Đường bố cục trên mọi hình
         </button>
       </div>
     </article>

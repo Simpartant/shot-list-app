@@ -222,7 +222,7 @@ Viên tròn cao tối thiểu 32px, viền trắng 50%, chấm vuông màu nhóm
 Thẻ trắng đệm 8px: hình nhỏ rộng 96px (104px từ 640px), số và tên, dòng meta, ô "Đã quay" (vùng bấm tối thiểu 56×44px, ô 24px, màu tím). Bấm dòng thì chọn, bấm ô thì chỉ đánh dấu.
 
 ### Chi tiết cảnh
-Hình lớn trong khung tối, tên, thông số, "Quay gì", "Cách quay", bố cục, rồi nút đánh dấu và công tắc "Lưới một phần ba trên mọi hình" (rãnh 40×24px, muted khi tắt, tím khi bật). Dưới 1024px tên và thông số chỉ còn cho trình đọc màn hình vì dòng cảnh đã hiện.
+Hình lớn trong khung tối, tên, thông số, "Quay gì", "Cách quay", bố cục, rồi nút đánh dấu và công tắc "Đường bố cục trên mọi hình" (rãnh 40×24px, muted khi tắt, tím khi bật). Dưới 1024px tên và thông số chỉ còn cho trình đọc màn hình vì dòng cảnh đã hiện.
 
 ### Shot frame (Signature)
 SVG 320×180, `aria-hidden`, mỗi gợi ý một hình (`shot-frame.tsx`). Hình khối phẳng, không viền nét, dùng bảng màu minh họa riêng (trời, biển, cát, gỗ, lá...) chỉ bên trong khung; bảng màu này không theo token giao diện. Thông tin luôn được lặp lại bằng chữ.
@@ -248,7 +248,7 @@ Trắng, viền tím 2px, chữ 500. Dùng khi chưa nhận ra loại địa đi
 
 ## Bố cục
 
-Mỗi cảnh có nút chữ "Bố cục: tên" (tím, 600, gạch chân, cao tối thiểu 44px), dưới là một dòng ghi chú muted. Nút mở tại chỗ một khối trắng viền tím 2px gồm sơ đồ 16:9 rộng 128px (nét và chấm màu mực), định nghĩa và "Cách làm trên điện thoại"; đổi cảnh thì đóng lại. Lưới một phần ba trên hình là hai lớp nét (trắng dưới, mực đậm trên) để thấy được trên mọi nền.
+Mỗi cảnh có nút chữ "Bố cục: tên" (tím, 600, gạch chân, cao tối thiểu 44px), dưới là một dòng ghi chú muted. Nút mở tại chỗ một khối trắng viền tím 2px gồm sơ đồ 16:9 rộng 128px (nét và chấm màu mực), định nghĩa và "Cách làm trên điện thoại"; đổi cảnh thì đóng lại. Đường bố cục trên hình theo đúng bố cục của cảnh, là hai lớp nét (trắng dưới, mực đậm trên) để thấy được trên mọi nền; vùng để trống và các lớp gần, giữa, xa là khung nét đứt có nhãn chữ.
 
 ## Chế độ quay
 

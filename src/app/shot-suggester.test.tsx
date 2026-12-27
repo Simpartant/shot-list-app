@@ -191,15 +191,20 @@ test("bấm tên bố cục thì mở giải thích, bấm lại thì đóng", (
   expect(screen.queryByText("Cách làm trên điện thoại")).toBeNull();
 });
 
-test("công tắc lưới phủ mọi hình rồi gỡ đi", () => {
+test("công tắc đường bố cục phủ mọi hình rồi gỡ đi", () => {
   render(<ShotSuggester />);
   submit("bãi biển");
-  const toggle = screen.getByRole("button", { name: "Lưới một phần ba trên mọi hình" });
-  expect(screen.queryAllByTestId("thirds-grid")).toHaveLength(0);
+  const toggle = screen.getByRole("button", { name: "Đường bố cục trên mọi hình" });
+  expect(screen.queryAllByTestId("composition-overlay")).toHaveLength(0);
   fireEvent.click(toggle);
-  expect(screen.getAllByTestId("thirds-grid")).toHaveLength(10);
-  fireEvent.click(toggle);
-  expect(screen.queryAllByTestId("thirds-grid")).toHaveLength(0);
+  expect(screen.getAllByTestId("composition-overlay")).toHaveLength(10);
+  const drawn = screen.getAllByTestId("composition-overlay").map((overlay) => overlay.getAttribute("data-layout"));
+  expect(new Set(drawn).size).toBeGreaterThanOrEqual(4);
+  expect(screen.queryByText("Gần")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: /^Cảnh 8: Sóng tràn lên/ }));
+  expect(screen.getAllByText("Gần")).toHaveLength(1);
+  fireEvent.click(screen.getByRole("button", { name: "Đường bố cục trên mọi hình" }));
+  expect(screen.queryAllByTestId("composition-overlay")).toHaveLength(0);
 });
 
 const heading = () => screen.getByRole("heading", { level: 3, name: /^\d\./ }).textContent;

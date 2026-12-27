@@ -1,5 +1,7 @@
 import { useId, useState, type ReactNode } from "react";
 import { COMPOSITIONS, type CompositionId } from "@/lib/shots/compositions";
+import { guideFor } from "@/lib/shots/guides";
+import type { Shot } from "@/lib/shots/suggestions";
 
 const line = { fill: "none", stroke: "currentColor", strokeWidth: 2 } as const;
 const dot = (x: number, y: number, r = 5) => <circle key={`${x}-${y}`} cx={x} cy={y} r={r} fill="currentColor" />;
@@ -16,13 +18,30 @@ const DIAGRAMS: Record<CompositionId, ReactNode> = {
   triangle: <><path {...line} strokeDasharray="3 3" d="M48 12L76 42H20z" />{dot(48, 12)}{dot(76, 42)}{dot(20, 42)}</>,
 };
 
-export function ThirdsGrid() {
+const GUIDE_STROKES = [["#ffffff", 4], ["#1d0f2b", 1.5]] as const;
+
+export function CompositionOverlay({ shot, thumbnail = false }: { shot: Pick<Shot, "id" | "layout">; thumbnail?: boolean }) {
+  const { path, areas } = guideFor(shot.id, shot.layout);
+  const stroke = thumbnail ? undefined : "non-scaling-stroke";
   return (
-    <svg data-testid="thirds-grid" viewBox="0 0 320 180" preserveAspectRatio="none" aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full">
-      {([["#ffffff", 4], ["#1d0f2b", 1.5]] as const).map(([color, width]) => (
-        <path key={color} d="M106.7 0v180M213.3 0v180M0 60h320M0 120h320" stroke={color} strokeWidth={width} fill="none" />
-      ))}
-    </svg>
+    <>
+      <svg data-testid="composition-overlay" data-layout={shot.layout} viewBox="0 0 320 180" aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full">
+        {GUIDE_STROKES.map(([color, width]) => (
+          <g key={color} stroke={color} strokeWidth={width} fill="none">
+            {path && <path d={path} vectorEffect={stroke} />}
+            {areas.map(({ label, x, y, w, h }) => (
+              <rect key={label} x={x} y={y} width={w} height={h} rx="6" strokeDasharray="7 5" vectorEffect={stroke} />
+            ))}
+          </g>
+        ))}
+      </svg>
+      {!thumbnail &&
+        areas.map(({ label, x, y }) => (
+          <span key={label} aria-hidden="true" style={{ left: `${x / 3.2}%`, top: `${y / 1.8}%` }} className="pointer-events-none absolute m-0.5 rounded bg-white px-1 text-[11px] leading-4 font-bold text-ink">
+            {label}
+          </span>
+        ))}
+    </>
   );
 }
 

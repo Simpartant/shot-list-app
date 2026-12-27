@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, typ
 import { flushSync } from "react-dom";
 import type { Place } from "@/lib/places/search";
 import type { PlaceType } from "@/lib/shots/detect";
+import { sections, type ShootOrder } from "@/lib/shots/order";
 import { LABELS, suggestShots, type Shot, type ShotId, type Suggestion } from "@/lib/shots/suggestions";
 import { needsStand, type Crew } from "@/lib/shots/shooting";
 import { defaultShot, visibleShots, type Filter } from "@/lib/shots/view";
@@ -16,6 +17,7 @@ import { ShootMode } from "./shoot-mode";
 import { ShotFrame } from "./shot-frame";
 import { StoryStrip } from "./story-strip";
 import { useCrew } from "./use-crew";
+import { useOrder } from "./use-order";
 import { readType, saveType, useDoneShots } from "./use-done-shots";
 
 type Result = Suggestion & { location: string; photoQuery: string | null; picked: boolean };
@@ -40,8 +42,9 @@ export function ShotSuggester() {
   const [printing, setPrinting] = useState(false);
   const opened = useRef(false);
   const closing = useRef(false);
-  const listRef = useRef<HTMLOListElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
   const [crew, setCrew] = useCrew();
+  const [order, setOrder] = useOrder();
   const { done, toggle } = useDoneShots(result?.location ?? "");
   const wide = useSyncExternalStore(watchWide, isWide, () => false);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -49,7 +52,9 @@ export function ShotSuggester() {
   const rows = useRef(new Map<ShotId, HTMLLIElement>());
   const [jump, setJump] = useState<{ id: ShotId; focus: boolean } | null>(null);
 
-  const shots = result ? visibleShots(result.shots, filter) : [];
+  const groups = result ? sections(result.shots, order) : [];
+  const ordered = groups.flatMap((group) => group.shots);
+  const shots = visibleShots(ordered, filter);
   const selected = shots.find((shot) => shot.id === selectedId);
   if (result && !selected) setSelectedId(defaultShot(shots, done));
 
@@ -84,7 +89,7 @@ export function ShotSuggester() {
   function startShooting() {
     if (!result) return;
     setFilter("all");
-    setSelectedId(defaultShot(result.shots, done));
+    setSelectedId(defaultShot(sections(result.shots, order).flatMap((group) => group.shots), done));
     window.history.scrollRestoration = "manual";
     window.history.pushState({ ...window.history.state, shooting: true }, "");
     opened.current = true;
@@ -158,7 +163,7 @@ export function ShotSuggester() {
 
   function changeFilter(next: Filter) {
     setFilter(next);
-    if (result && next !== "all") setSelectedId(visibleShots(result.shots, next)[0].id);
+    if (next !== "all") setSelectedId(visibleShots(ordered, next)[0].id);
   }
 
   const number = (shot: Shot) => result!.shots.indexOf(shot) + 1;
@@ -176,6 +181,50 @@ export function ShotSuggester() {
       onToggle={() => toggle(selected.id)}
     />
   );
+
+  function row(shot: Shot) {
+    const current = shot === selected;
+    return (
+      <li
+        key={shot.id}
+        ref={(node) => {
+          if (node) rows.current.set(shot.id, node);
+          else rows.current.delete(shot.id);
+        }}
+        className={`scroll-mt-2 rounded-xl bg-white p-2 ${current ? "ring-2 ring-plum" : ""}`}
+      >
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            aria-current={current || undefined}
+            onClick={(event) => select(shot, event.detail === 0)}
+            className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-lg text-left focus-visible:outline-3 focus-visible:outline-plum"
+          >
+            <span className={`relative block w-24 shrink-0 overflow-hidden rounded-md sm:w-26 ${current ? "max-lg:hidden" : ""}`}>
+              <ShotFrame id={shot.id} />
+              {guides && <CompositionOverlay shot={shot} thumbnail />}
+            </span>
+            <span className="min-w-0">
+              <span className="block font-semibold">
+                {number(shot)}. {shot.title}
+              </span>
+              <span className="block text-[13px] text-ink/80">
+                {shot.size} · {shot.angle} · <span className="whitespace-nowrap">{shot.seconds} giây</span>
+                {crew === "solo" && needsStand(shot, crew) && <span className="whitespace-nowrap"> · Cần chỗ kê máy</span>}
+              </span>
+            </span>
+          </button>
+          <label className="flex min-h-11 min-w-14 shrink-0 cursor-pointer flex-col items-center justify-center gap-1 rounded-lg text-xs text-muted">
+            <input type="checkbox" checked={done.has(shot.id)} onChange={() => toggle(shot.id)} className="size-6 accent-plum" />
+            <span>
+              Đã quay<span className="sr-only"> cảnh {number(shot)}</span>
+            </span>
+          </label>
+        </div>
+        {!wide && current && <div className="mt-3">{detail}</div>}
+      </li>
+    );
+  }
 
   return (
     <>
@@ -259,6 +308,15 @@ export function ShotSuggester() {
                       </label>
                     ))}
                   </fieldset>
+                  <fieldset className="flex rounded-lg border border-white/50 p-0.5">
+                    <legend className="sr-only">Thứ tự quay</legend>
+                    {(["video", "easy"] as ShootOrder[]).map((value) => (
+                      <label key={value} className="flex min-h-9 cursor-pointer items-center rounded-md px-3 text-sm has-checked:bg-white has-checked:font-semibold has-checked:text-ink has-focus-visible:outline-3 has-focus-visible:outline-gold">
+                        <input type="radio" name="order" checked={order === value} onChange={() => setOrder(value)} className="sr-only" />
+                        {value === "video" ? "Theo video" : "Đỡ mất công"}
+                      </label>
+                    ))}
+                  </fieldset>
                 </div>
                 <p className="mt-2 text-sm text-white/80">Bấm “Lưu PDF” mà không thấy gì thì mở trang bằng Safari hoặc Chrome.</p>
                 {crew === "solo" && (
@@ -287,57 +345,27 @@ export function ShotSuggester() {
                 Dữ liệu mẫu, chưa phải gợi ý riêng cho địa điểm này. Hình vẽ minh họa, không phải ảnh của địa điểm. Quay và dựng theo số cảnh. Dấu “Đã quay” được lưu trên máy này.
               </p>
               <div className="mt-4 lg:grid lg:grid-cols-[420px_minmax(0,1fr)] lg:items-start lg:gap-8">
-                <ol ref={listRef} aria-label="Danh sách cảnh" className="flex flex-col gap-2">
-                  {shots.map((shot) => {
-                    const current = shot === selected;
+                <div ref={listRef} className="flex flex-col gap-2">
+                  {groups.map((group) => {
+                    const rowsShown = visibleShots(group.shots, filter);
+                    if (!rowsShown.length) return null;
                     return (
-                      <li
-                        key={shot.id}
-                        ref={(node) => {
-                          if (node) rows.current.set(shot.id, node);
-                          else rows.current.delete(shot.id);
-                        }}
-                        className={`scroll-mt-2 rounded-xl bg-white p-2 ${current ? "ring-2 ring-plum" : ""}`}
-                      >
-                        <div className="flex items-center gap-2">
-                          <button
-                            type="button"
-                            aria-current={current || undefined}
-                            onClick={(event) => select(shot, event.detail === 0)}
-                            className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-lg text-left focus-visible:outline-3 focus-visible:outline-plum"
-                          >
-                            <span className={`relative block w-24 shrink-0 overflow-hidden rounded-md sm:w-26 ${current ? "max-lg:hidden" : ""}`}>
-                              <ShotFrame id={shot.id} />
-                              {guides && <CompositionOverlay shot={shot} thumbnail />}
-                            </span>
-                            <span className="min-w-0">
-                              <span className="block font-semibold">
-                                {number(shot)}. {shot.title}
-                              </span>
-                              <span className="block text-[13px] text-ink/80">
-                                {shot.size} · {shot.angle} · <span className="whitespace-nowrap">{shot.seconds} giây</span>
-                                {crew === "solo" && needsStand(shot, crew) && <span className="whitespace-nowrap"> · Cần chỗ kê máy</span>}
-                              </span>
-                            </span>
-                          </button>
-                          <label className="flex min-h-11 min-w-14 shrink-0 cursor-pointer flex-col items-center justify-center gap-1 rounded-lg text-xs text-muted">
-                            <input type="checkbox" checked={done.has(shot.id)} onChange={() => toggle(shot.id)} className="size-6 accent-plum" />
-                            <span>
-                              Đã quay<span className="sr-only"> cảnh {number(shot)}</span>
-                            </span>
-                          </label>
-                        </div>
-                        {!wide && current && <div className="mt-3">{detail}</div>}
-                      </li>
+                      <div key={group.title ?? "video"} className="flex flex-col gap-2">
+                        {group.title && <h3 className="mt-2 font-semibold text-plum">{group.title}</h3>}
+                        <ol aria-label={group.title ?? "Danh sách cảnh"} className="flex flex-col gap-2">
+                          {rowsShown.map(row)}
+                        </ol>
+                      </div>
                     );
                   })}
-                </ol>
+                </div>
                 {wide && <div key={selected?.id} className="sticky top-4 max-h-[calc(100dvh-2rem)] overflow-y-auto p-1">{detail}</div>}
               </div>
               {result.photoQuery && <ReferencePhotos query={result.photoQuery} />}
               {shooting && selected && (
                 <ShootMode
                   shots={result.shots}
+                  order={ordered}
                   currentId={selected.id}
                   done={done}
                   crew={crew}
@@ -355,7 +383,7 @@ export function ShotSuggester() {
         </div>
       </main>
       {printing && result && (
-        <PrintSheet location={result.location} story={result.story} shots={result.shots} crew={crew} guides={guides} />
+        <PrintSheet location={result.location} story={result.story} shots={result.shots} groups={groups} crew={crew} guides={guides} />
       )}
     </>
   );

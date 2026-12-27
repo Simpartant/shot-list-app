@@ -3,7 +3,7 @@
 import { useEffect, useRef, type TouchEvent } from "react";
 import { needsStand, nextUnshot, type Crew } from "@/lib/shots/shooting";
 import type { Shot, ShotId } from "@/lib/shots/suggestions";
-import { CompositionNote, ThirdsGrid } from "./composition-guide";
+import { CompositionNote, CompositionOverlay } from "./composition-guide";
 import { ShotFrame } from "./shot-frame";
 import { ShotHow } from "./shot-how";
 
@@ -37,14 +37,14 @@ type Props = {
   currentId: ShotId;
   done: ReadonlySet<ShotId>;
   crew: Crew;
-  grid: boolean;
-  onGrid: () => void;
+  guides: boolean;
+  onGuides: () => void;
   onShow: (id: ShotId) => void;
   onMark: (id: ShotId) => void;
   onClose: () => void;
 };
 
-export function ShootMode({ shots, currentId, done, crew, grid, onGrid, onShow, onMark, onClose }: Props) {
+export function ShootMode({ shots, currentId, done, crew, guides, onGuides, onShow, onMark, onClose }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const touch = useRef<{ x: number; y: number } | null>(null);
@@ -130,7 +130,7 @@ export function ShootMode({ shots, currentId, done, crew, grid, onGrid, onShow, 
               <div className="rounded-xl bg-screen p-2 sm:max-w-[max(20rem,calc((100dvh-22rem)*16/9))] [@media(max-height:640px)]:mx-auto [@media(max-height:640px)]:max-w-56">
                 <div className="relative overflow-hidden rounded">
                   <ShotFrame id={shot.id} />
-                  {grid && <ThirdsGrid />}
+                  {guides && <CompositionOverlay shot={shot} />}
                 </div>
               </div>
               <h2 className="mt-3 font-display text-2xl font-extrabold text-balance">{shot.title}</h2>
@@ -141,8 +141,8 @@ export function ShootMode({ shots, currentId, done, crew, grid, onGrid, onShow, 
               </p>
               <ShotHow shots={shots} shot={shot} crew={crew} howFirst />
               <CompositionNote key={shot.id} id={shot.layout} note={shot.composition} />
-              <button type="button" aria-pressed={grid} onClick={onGrid} className={`${focus} mt-2 min-h-11 cursor-pointer rounded-lg border-2 border-plum px-4 text-sm font-medium text-plum aria-pressed:bg-plum aria-pressed:text-white`}>
-                Lưới một phần ba
+              <button type="button" aria-pressed={guides} onClick={onGuides} className={`${focus} mt-2 min-h-11 cursor-pointer rounded-lg border-2 border-plum px-4 text-sm font-medium text-plum aria-pressed:bg-plum aria-pressed:text-white`}>
+                Đường bố cục
               </button>
             </div>
             <div className="border-t border-muted/30 bg-white px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">

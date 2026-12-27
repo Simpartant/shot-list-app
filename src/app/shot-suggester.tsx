@@ -6,7 +6,7 @@ import type { PlaceType } from "@/lib/shots/detect";
 import { LABELS, suggestShots, type Shot, type ShotId, type Suggestion } from "@/lib/shots/suggestions";
 import { needsStand, type Crew } from "@/lib/shots/shooting";
 import { defaultShot, visibleShots, type Filter } from "@/lib/shots/view";
-import { ThirdsGrid } from "./composition-guide";
+import { CompositionOverlay } from "./composition-guide";
 import { PlaceSearch } from "./place-search";
 import { ReferencePhotos } from "./reference-photos";
 import { ShotDetail } from "./shot-detail";
@@ -32,7 +32,7 @@ export function ShotSuggester() {
   const [result, setResult] = useState<Result | null>(null);
   const [filter, setFilter] = useState<Filter>("all");
   const [selectedId, setSelectedId] = useState<ShotId | null>(null);
-  const [grid, setGrid] = useState(false);
+  const [guides, setGuides] = useState(false);
   const [shooting, setShooting] = useState(false);
   const [returned, setReturned] = useState(0);
   const opened = useRef(false);
@@ -161,9 +161,9 @@ export function ShotSuggester() {
       crew={crew}
       number={number(selected)}
       done={done.has(selected.id)}
-      grid={grid}
+      guides={guides}
       headingRef={headingRef}
-      onGrid={() => setGrid(!grid)}
+      onGuides={() => setGuides(!guides)}
       onToggle={() => toggle(selected.id)}
     />
   );
@@ -290,7 +290,7 @@ export function ShotSuggester() {
                         >
                           <span className={`relative block w-24 shrink-0 overflow-hidden rounded-md sm:w-26 ${current ? "max-lg:hidden" : ""}`}>
                             <ShotFrame id={shot.id} />
-                            {grid && <ThirdsGrid />}
+                            {guides && <CompositionOverlay shot={shot} thumbnail />}
                           </span>
                           <span className="min-w-0">
                             <span className="block font-semibold">
@@ -323,8 +323,8 @@ export function ShotSuggester() {
                 currentId={selected.id}
                 done={done}
                 crew={crew}
-                grid={grid}
-                onGrid={() => setGrid(!grid)}
+                guides={guides}
+                onGuides={() => setGuides(!guides)}
                 onShow={setSelectedId}
                 onMark={toggle}
                 onClose={stopShooting}

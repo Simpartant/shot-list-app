@@ -22,14 +22,14 @@ Mỗi cảnh đã có một dòng bố cục, nhưng là câu chữ tự do: 90 
 ## Làm gì
 1. Mỗi cảnh gắn đúng một mã trong bảng. Câu hiện có giữ lại làm ghi chú đặt chỗ, ví dụ "Một phần ba · Người nhìn về phía sáng". Sửa câu nào lặp lại tên bố cục.
 2. Thẻ cảnh: tên bố cục là nút bấm, mở tại chỗ phần "Là gì", "Cách làm" và một sơ đồ nhỏ (9 sơ đồ SVG).
-3. Một công tắc "Hiện lưới một phần ba" phủ lưới lên mọi hình. Không vẽ lớp phủ riêng cho từng kiểu khác, vì đường chung sẽ lệch với hình.
+3. Một công tắc "Đường bố cục trên mọi hình" phủ lên mỗi hình đường hướng dẫn của đúng bố cục cảnh đó (chủ dự án đổi ngày 2026-12-27, thay cho lưới một phần ba chung). Một phần ba, chính giữa, lấp đầy khung dùng đường chung; đường dẫn, đường chéo, khung trong khung, tam giác, chừa khoảng trống, tiền cảnh nhiều lớp canh riêng từng hình trong `src/lib/shots/guides.ts`. Vẽ lại hình thì canh lại đường.
 4. Khi gắn mã, soát 90 hình: hình nào không thể hiện đúng bố cục thì vẽ lại.
 5. Mỗi câu chuyện 9 cảnh dùng ít nhất 4 bố cục khác nhau.
 
 ## Nghiệm thu
 - 90 cảnh đều có mã hợp lệ; test kiểm tra điều này và điều 5.
 - Bấm tên bố cục mở và đóng được bằng chuột, chạm, bàn phím.
-- Bật lưới thì mọi hình có lưới; tắt thì không.
+- Bật thì mọi hình có đường bố cục của cảnh đó; tắt thì không.
 - Màn 375px không tràn ngang. Không cần mạng cho phần bố cục.
 
 ## Ngoài phạm vi

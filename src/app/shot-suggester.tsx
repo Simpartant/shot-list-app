@@ -1,17 +1,33 @@
 "use client";
 
 import { useRef, useState, type FormEvent } from "react";
-import { suggestShots, type Suggestion } from "@/lib/shots/suggestions";
+import type { Place } from "@/lib/places/search";
+import type { PlaceType } from "@/lib/shots/detect";
+import { LABELS, suggestShots, type Subject, type Suggestion } from "@/lib/shots/suggestions";
+import { PlaceSearch } from "./place-search";
+import { ReferencePhotos } from "./reference-photos";
 import { ShotFrame } from "./shot-frame";
 
-type Result = Suggestion & { location: string };
+type Result = Suggestion & { location: string; photoQuery: string | null };
+
+const FILTERS: [Subject | "all", string][] = [["all", "Tất cả"], ["scene", "Cảnh"], ["detail", "Chi tiết"], ["person", "Người"]];
+const chip = "rounded-full border-2 border-pencil px-3 py-1.5 text-sm font-medium aria-pressed:bg-ink aria-pressed:border-ink aria-pressed:text-white focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-pencil";
 
 export function ShotSuggester() {
   const [location, setLocation] = useState("");
   const [error, setError] = useState("");
   const [result, setResult] = useState<Result | null>(null);
 
+  const [filter, setFilter] = useState<Subject | "all">("all");
   const inputRef = useRef<HTMLInputElement>(null);
+
+  function show(name: string, type?: PlaceType | null, photoQuery: string | null = null) {
+    setError("");
+    setFilter("all");
+    setResult({ location: name, photoQuery, ...suggestShots(name, type) });
+    // Cất bàn phím ảo để thấy kết quả.
+    if (window.matchMedia?.("(pointer: coarse)").matches) inputRef.current?.blur();
+  }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -21,15 +37,26 @@ export function ShotSuggester() {
       inputRef.current?.focus();
       return;
     }
-    setError("");
-    setResult({ location: value, ...suggestShots(value) });
-    // Cất bàn phím ảo để thấy kết quả.
-    if (window.matchMedia?.("(pointer: coarse)").matches) inputRef.current?.blur();
+    // Gửi lại đúng địa điểm đang xem thì giữ loại đã chọn và ảnh.
+    if (value === result?.location) {
+      setError("");
+      if (window.matchMedia?.("(pointer: coarse)").matches) inputRef.current?.blur();
+      return;
+    }
+    show(value);
   }
+
+  function handlePick(place: Place) {
+    setLocation(place.name);
+    // Thêm tên khu vực vào truy vấn thì Commons thường không trả ảnh nào.
+    show(place.name, place.type, place.name);
+  }
+
+  const shots = result?.shots.filter((shot) => filter === "all" || shot.subject === filter) ?? [];
 
   return (
     <main className="flex-1">
-      <header className="bg-pencil pb-6 pt-8 text-white">
+      <header className="relative bg-pencil pb-6 pt-8 text-white">
         <div className="mx-auto max-w-5xl px-4">
           <h1 className="text-2xl font-bold text-balance sm:text-3xl">Gợi ý góc quay</h1>
           <form onSubmit={handleSubmit} noValidate className="mt-5 max-w-2xl">
@@ -37,29 +64,16 @@ export function ShotSuggester() {
               Địa điểm quay
             </label>
             <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-start">
-              <div className="min-w-0 sm:flex-1">
-                <input
-                  ref={inputRef}
-                  id="location"
-                  value={location}
-                  onChange={(event) => {
-                    setLocation(event.target.value);
-                    setError("");
-                  }}
-                  maxLength={100}
-                  placeholder="Ví dụ: quán cà phê ở Đà Lạt"
-                  autoComplete="off"
-                  enterKeyHint="search"
-                  aria-invalid={error ? true : undefined}
-                  aria-describedby={error ? "location-error" : undefined}
-                  className="h-12 w-full rounded-md bg-white px-3 text-base text-ink placeholder:text-muted focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white"
-                />
-                {error && (
-                  <p id="location-error" role="alert" className="mt-2 inline-block rounded bg-white px-2 py-1 text-sm font-semibold text-danger">
-                    {error}
-                  </p>
-                )}
-              </div>
+              <PlaceSearch
+                value={location}
+                onChange={(value) => {
+                  setLocation(value);
+                  setError("");
+                }}
+                onPick={handlePick}
+                inputRef={inputRef}
+                error={error}
+              />
               <button
                 type="submit"
                 className="h-12 rounded-md bg-ink px-5 font-semibold text-white hover:bg-black focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white"
@@ -73,22 +87,46 @@ export function ShotSuggester() {
 
       <div className="mx-auto max-w-5xl px-4 py-6">
         <p role="status" className="sr-only">
-          {result ? `Có 5 gợi ý ${result.placeType ? "" : "chung "}cho ${result.location}` : ""}
+          {result ? `Có ${shots.length} gợi ý ${result.placeType ? "" : "chung "}cho ${result.location}` : ""}
         </p>
         {result ? (
           <section>
             <h2 className="text-lg font-bold break-words">{result.location}</h2>
-            {result.placeLabel && <p className="mt-1 font-medium">Loại nhận ra: {result.placeLabel}</p>}
+            <fieldset className="mt-3">
+              <legend className="text-sm font-medium">Loại địa điểm</legend>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {[...(Object.entries(LABELS) as [PlaceType, string][]), [null, "Chung"] as const].map(([type, label]) => (
+                  <button
+                    key={label}
+                    type="button"
+                    aria-pressed={result.placeType === type}
+                    onClick={() => setResult({ ...result, ...suggestShots(result.location, type) })}
+                    className={chip}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
             {!result.placeType && (
-              <p className="mt-2 rounded-md border-2 border-pencil bg-wash px-3 py-2 font-medium">
-                Chưa nhận ra loại địa điểm, đây là gợi ý chung.
+              <p className="mt-3 rounded-md border-2 border-pencil bg-wash px-3 py-2 font-medium">
+                Chưa nhận ra loại địa điểm, đây là gợi ý chung. Bạn chọn loại ở trên nhé.
               </p>
             )}
-            <p className="mt-2 text-sm text-muted">Dữ liệu mẫu, chưa phải gợi ý riêng cho địa điểm này. Khung hình chỉ minh họa cỡ cảnh và góc máy.</p>
+            <p className="mt-3 text-sm text-muted">
+              Dữ liệu mẫu, chưa phải gợi ý riêng cho địa điểm này. Khung hình chỉ minh họa cỡ cảnh và góc máy.
+            </p>
+            <div role="group" aria-label="Lọc gợi ý" className="mt-4 flex flex-wrap gap-2">
+              {FILTERS.map(([value, label]) => (
+                <button key={value} type="button" aria-pressed={filter === value} onClick={() => setFilter(value)} className={chip}>
+                  {label}
+                </button>
+              ))}
+            </div>
             <ol className="mt-5 grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
-              {result.shots.map((shot) => (
+              {shots.map((shot) => (
                 <li key={shot.title}>
-                  <ShotFrame size={shot.size} angle={shot.angle} composition={shot.composition} />
+                  <ShotFrame {...shot} />
                   <h3 className="mt-3 font-bold">{shot.title}</h3>
                   <dl className="mt-1 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
                     <dt className="text-muted">Cỡ cảnh</dt>
@@ -101,9 +139,10 @@ export function ShotSuggester() {
                 </li>
               ))}
             </ol>
+            {result.photoQuery && <ReferencePhotos query={result.photoQuery} />}
           </section>
         ) : (
-          <p className="text-muted">Nhập nơi bạn sắp quay để xem 5 gợi ý, ví dụ “bãi biển” hoặc “hẻm nhỏ”.</p>
+          <p className="text-muted">Tìm nơi bạn sắp quay để xem 5 gợi ý, ví dụ “Chợ Bến Thành” hoặc “bãi biển”.</p>
         )}
       </div>
     </main>

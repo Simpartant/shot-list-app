@@ -15,3 +15,11 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Luật khi agent tự làm
+
+- Không xóa dữ liệu, nhánh, thẻ board hay file không do mình tạo trong việc đang làm. Cần xóa thì hỏi chủ dự án.
+- Không để rác trong repo: file tạm, ảnh chụp, log, script thử nghiệm để ngoài repo. Trước khi commit, xem `git status` và chỉ add file thuộc việc đang làm.
+- Không thêm thư viện, file hay tính năng ngoài spec đã duyệt.
+- Mọi thay đổi vào `main` đi qua PR có CI xanh. Không force-push.
+- Vẫn phải hỏi chủ dự án khi: tốn tiền, công khai thông tin, đăng nhập hoặc cấp quyền, riêng tư, đổi hướng sản phẩm.

@@ -5,6 +5,7 @@ import { ShotSuggester } from "./shot-suggester";
 vi.mock("@/lib/places/places.json", () => ({
   default: {
     areas: ["TP HCM"],
+    famous: 0,
     places: [
       ["Chợ Bến Thành", 0, "market"],
       ["Chùa Vĩnh Nghiêm", 0, "temple"],

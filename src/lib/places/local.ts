@@ -1,7 +1,7 @@
 import type { PlaceType } from "@/lib/shots/detect";
 import type { Place } from "./search";
 
-export type PlaceData = { areas: string[]; places: [string, number, PlaceType][] };
+export type PlaceData = { areas: string[]; famous: number; places: [string, number, PlaceType][] };
 export type PlaceIndex = { search(query: string): Place[] };
 
 const MIN_LENGTH = 3;
@@ -24,22 +24,31 @@ function starts(word: Word, typed: Word) {
   return word.shaped.startsWith(typed.shaped) && (!typed.tones || word.tones.includes(typed.tones));
 }
 
-export function buildPlaceIndex({ areas, places }: PlaceData): PlaceIndex {
+type Entry = { words: Word[]; place: Place };
+
+function matching(entries: Entry[], typed: Word[]) {
+  const leading: Place[] = [];
+  const others: Place[] = [];
+  for (const { words, place } of entries) {
+    if (typed.every((part, i) => words[i] && starts(words[i], part))) leading.push(place);
+    else if (others.length < LIMIT && typed.every((part) => words.some((word) => starts(word, part)))) others.push(place);
+    if (leading.length === LIMIT) break;
+  }
+  return [...leading, ...others].slice(0, LIMIT);
+}
+
+export function buildPlaceIndex({ areas, famous, places }: PlaceData): PlaceIndex {
   const entries = places.map(([name, area, type]) => ({ words: toWords(name), place: { name, area: areas[area], type } }));
+  const wellKnown = entries.slice(0, famous);
+  const rest = entries.slice(famous);
 
   return {
     search(query) {
       if (query.normalize("NFC").trim().length < MIN_LENGTH) return [];
       const typed = toWords(query);
       if (!typed.length) return [];
-      const leading: Place[] = [];
-      const others: Place[] = [];
-      for (const { words, place } of entries) {
-        if (typed.every((part, i) => words[i] && starts(words[i], part))) leading.push(place);
-        else if (others.length < LIMIT && typed.every((part) => words.some((word) => starts(word, part)))) others.push(place);
-        if (leading.length === LIMIT) break;
-      }
-      return [...leading, ...others].slice(0, LIMIT);
+      const found = matching(wellKnown, typed);
+      return found.length === LIMIT ? found : [...found, ...matching(rest, typed)].slice(0, LIMIT);
     },
   };
 }

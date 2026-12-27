@@ -3,6 +3,7 @@ import { buildPlaceIndex, type PlaceData } from "./local";
 
 const data: PlaceData = {
   areas: ["Thành phố Hồ Chí Minh", "Tỉnh Khánh Hòa"],
+  famous: 0,
   places: [
     ["Chùa Cầu Bến Thủy", 1, "temple"],
     ["Chợ Bến Thành", 0, "market"],
@@ -63,5 +64,11 @@ test("danh sách thật đủ 34 tỉnh, đủ 6 loại, không trùng, tìm đ�
   expect(real.areas).toHaveLength(34);
   expect(new Set(real.places.map(([, , type]) => type))).toEqual(new Set(["temple", "market", "beach", "lake", "nature", "landmark"]));
   expect(new Set(real.places.map(([name, area]) => `${name}|${area}`)).size).toBe(real.places.length);
-  for (const typed of ["ben th", "bến th"]) expect(buildPlaceIndex(real).search(typed).map((p) => p.name)).toContain("Chợ Bến Thành");
+  expect(real.famous).toBeGreaterThan(0);
+  for (const typed of ["ben th", "bến th"]) expect(buildPlaceIndex(real).search(typed)[0].name).toBe("Chợ Bến Thành");
+});
+
+test("nơi nổi tiếng đứng trước, kể cả khi tên không bắt đầu bằng chữ đã gõ", () => {
+  const ranked = buildPlaceIndex({ ...data, famous: 2 }).search("ben th");
+  expect(ranked.map((place) => place.name)).toEqual(["Chùa Cầu Bến Thủy", "Chợ Bến Thành", "Bến Thành Tower"]);
 });

@@ -3,14 +3,15 @@
 import { useRef, useState, type FormEvent } from "react";
 import type { Place } from "@/lib/places/search";
 import type { PlaceType } from "@/lib/shots/detect";
-import { LABELS, suggestShots, type Subject, type Suggestion } from "@/lib/shots/suggestions";
+import { LABELS, suggestShots, type Group, type Suggestion } from "@/lib/shots/suggestions";
 import { PlaceSearch } from "./place-search";
 import { ReferencePhotos } from "./reference-photos";
+import { readType, saveType, useDoneShots } from "./use-done-shots";
 import { ShotFrame } from "./shot-frame";
 
 type Result = Suggestion & { location: string; photoQuery: string | null };
 
-const FILTERS: [Subject | "all", string][] = [["all", "Tất cả"], ["scene", "Cảnh"], ["detail", "Chi tiết"], ["person", "Người"]];
+const FILTERS: [Group | "all", string][] = [["all", "Tất cả"], ["intro", "Giới thiệu"], ["wide", "Toàn"], ["medium", "Trung"], ["close", "Cận"], ["special", "Đặc biệt"]];
 const badge = "absolute top-2 rounded-full bg-ink px-2 py-0.5 text-xs font-semibold text-white";
 const chip = "rounded-full border-2 border-pencil px-3 py-1.5 text-sm font-medium aria-pressed:bg-ink aria-pressed:border-ink aria-pressed:text-white focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-pencil";
 
@@ -19,13 +20,14 @@ export function ShotSuggester() {
   const [error, setError] = useState("");
   const [result, setResult] = useState<Result | null>(null);
 
-  const [filter, setFilter] = useState<Subject | "all">("all");
+  const [filter, setFilter] = useState<Group | "all">("all");
+  const { done, toggle } = useDoneShots(result?.location ?? "");
   const inputRef = useRef<HTMLInputElement>(null);
 
   function show(name: string, type?: PlaceType | null, photoQuery: string | null = null) {
     setError("");
     setFilter("all");
-    setResult({ location: name, photoQuery, ...suggestShots(name, type) });
+    setResult({ location: name, photoQuery, ...suggestShots(name, readType(name) === undefined ? type : readType(name)) });
     // Cất bàn phím ảo để thấy kết quả.
     if (window.matchMedia?.("(pointer: coarse)").matches) inputRef.current?.blur();
   }
@@ -53,7 +55,7 @@ export function ShotSuggester() {
     show(place.name, place.type, place.name);
   }
 
-  const shots = result?.shots.filter((shot) => filter === "all" || shot.subject === filter) ?? [];
+  const shots = result?.shots.filter((shot) => filter === "all" || shot.group === filter) ?? [];
 
   return (
     <main className="flex-1">
@@ -101,7 +103,10 @@ export function ShotSuggester() {
                     key={label}
                     type="button"
                     aria-pressed={result.placeType === type}
-                    onClick={() => setResult({ ...result, ...suggestShots(result.location, type) })}
+                    onClick={() => {
+                      saveType(result.location, type);
+                      setResult({ ...result, ...suggestShots(result.location, type) });
+                    }}
                     className={chip}
                   >
                     {label}
@@ -117,6 +122,12 @@ export function ShotSuggester() {
             <p className="mt-3 text-sm text-muted">
               Dữ liệu mẫu, chưa phải gợi ý riêng cho địa điểm này. Hình vẽ minh họa, không phải ảnh của địa điểm.
             </p>
+            <h3 className="mt-6 text-xl font-bold">Câu chuyện 9 shot: {result.story}</h3>
+            <p className="mt-1 font-medium">
+              Đã quay {result.shots.filter((shot) => done.has(shot.id)).length}/{result.shots.length} · Tổng khoảng{" "}
+              {result.shots.reduce((sum, shot) => sum + shot.seconds, 0)} giây
+            </p>
+            <p className="text-sm text-muted">Quay và dựng theo số cảnh. Dấu “Đã quay” được lưu trên máy này.</p>
             <div role="group" aria-label="Lọc gợi ý" className="mt-4 flex flex-wrap gap-2">
               {FILTERS.map(([value, label]) => (
                 <button key={value} type="button" aria-pressed={filter === value} onClick={() => setFilter(value)} className={chip}>
@@ -143,13 +154,17 @@ export function ShotSuggester() {
                   <p className="mt-2 text-sm text-muted">
                     {shot.size} · {shot.angle} · {shot.composition}
                   </p>
+                  <label className="mt-3 flex min-h-11 cursor-pointer items-center gap-3 rounded-md border-2 border-pencil px-3 font-semibold has-checked:border-ink has-checked:bg-ink has-checked:text-white">
+                    <input type="checkbox" checked={done.has(shot.id)} onChange={() => toggle(shot.id)} className="size-5 accent-pencil" />
+                    Đã quay<span className="sr-only"> cảnh {result.shots.indexOf(shot) + 1}</span>
+                  </label>
                 </li>
               ))}
             </ol>
             {result.photoQuery && <ReferencePhotos query={result.photoQuery} />}
           </section>
         ) : (
-          <p className="text-muted">Tìm nơi bạn sắp quay để xem 5 gợi ý, ví dụ “Chợ Bến Thành” hoặc “bãi biển”.</p>
+          <p className="text-muted">Tìm nơi bạn sắp quay để nhận câu chuyện 9 shot, ví dụ “Chợ Bến Thành” hoặc “bãi biển”.</p>
         )}
       </div>
     </main>

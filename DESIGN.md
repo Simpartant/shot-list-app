@@ -79,7 +79,7 @@ components:
 Kết quả đọc như một trang storyboard: nhìn khung hình trước, đọc chữ sau. Giấy trắng, xanh bút chì cho dải đầu trang và đường khung, mực xanh đậm cho chữ. Giao diện phục vụ thao tác trên điện thoại, bằng tiếng Việt. Từ chối lưới thẻ có icon.
 
 **Key Characteristics:**
-- Khung sơ đồ 16:9 có lưới một phần ba, vẽ theo cỡ cảnh và góc máy.
+- Hình minh họa phẳng 16:9, vẽ đúng thứ cần quay cho từng gợi ý.
 - Phẳng, không đổ bóng.
 - Một họ chữ, chỉ chế độ sáng.
 
@@ -112,7 +112,7 @@ Một cột, khung nội dung tối đa 1024px, lề ngang 16px. Form tối đa 
 Không có bóng. Phân lớp bằng khối màu (dải xanh, nền wash) và viền 2px.
 
 ## Shapes
-Bo nhẹ: 4px cho khung hình và ô báo lỗi, 6px cho ô nhập, nút, thông báo. Viền 2px màu pencil cho khung hình và thông báo. Trong sơ đồ, người và vật là hình khối đặc.
+Bo nhẹ: 4px cho khung hình và ô báo lỗi, 6px cho ô nhập, nút, thông báo. Viền 2px màu pencil cho khung hình và thông báo. Trong hình minh họa, người và vật là hình khối đặc.
 
 ## Components
 ### Buttons
@@ -124,9 +124,9 @@ Dải xanh tràn ngang chứa tiêu đề và form.
 ### Notice
 Nền wash, viền pencil 2px, chữ 500. Dùng khi kết quả là gợi ý chung.
 ### Shot frame (Signature)
-SVG 160×90, `aria-hidden`, lưới một phần ba mờ 25%. Góc đứng có đường chân trời theo góc máy; "Từ trên xuống" dùng lưới sàn ô vuông, không chân trời. Cỡ hình theo cỡ cảnh. Thông tin luôn được lặp lại bằng chữ bên dưới khung.
+SVG 320×180, `aria-hidden`, mỗi gợi ý một hình (`shot-frame.tsx`). Hình khối phẳng, không viền nét, dùng bảng màu minh họa riêng (trời, biển, cát, gỗ, lá...) chỉ bên trong khung. Nhãn "Cảnh n" và số giây nằm ở hai góc trên, nền mực. Thông tin luôn được lặp lại bằng chữ bên dưới.
 ### Shot entry
-Khung, tên cảnh, danh sách Cỡ cảnh, Góc máy, Bố cục. Không bọc thẻ, không viền ngoài.
+Khung, tên cảnh, "Quay gì", "Cách quay", rồi một dòng nhỏ cỡ cảnh · góc máy · bố cục. Không bọc thẻ ngoài.
 
 ## Do's and Don'ts
 ### Do:

@@ -11,6 +11,7 @@ import { ShotFrame } from "./shot-frame";
 type Result = Suggestion & { location: string; photoQuery: string | null };
 
 const FILTERS: [Subject | "all", string][] = [["all", "Tất cả"], ["scene", "Cảnh"], ["detail", "Chi tiết"], ["person", "Người"]];
+const badge = "absolute top-2 rounded-full bg-ink px-2 py-0.5 text-xs font-semibold text-white";
 const chip = "rounded-full border-2 border-pencil px-3 py-1.5 text-sm font-medium aria-pressed:bg-ink aria-pressed:border-ink aria-pressed:text-white focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-pencil";
 
 export function ShotSuggester() {
@@ -114,7 +115,7 @@ export function ShotSuggester() {
               </p>
             )}
             <p className="mt-3 text-sm text-muted">
-              Dữ liệu mẫu, chưa phải gợi ý riêng cho địa điểm này. Khung hình chỉ minh họa cỡ cảnh và góc máy.
+              Dữ liệu mẫu, chưa phải gợi ý riêng cho địa điểm này. Hình vẽ minh họa, không phải ảnh của địa điểm.
             </p>
             <div role="group" aria-label="Lọc gợi ý" className="mt-4 flex flex-wrap gap-2">
               {FILTERS.map(([value, label]) => (
@@ -123,19 +124,25 @@ export function ShotSuggester() {
                 </button>
               ))}
             </div>
-            <ol className="mt-5 grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+            <ol className="mt-5 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
               {shots.map((shot) => (
-                <li key={shot.title}>
-                  <ShotFrame {...shot} />
-                  <h3 className="mt-3 font-bold">{shot.title}</h3>
-                  <dl className="mt-1 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
-                    <dt className="text-muted">Cỡ cảnh</dt>
-                    <dd className="font-medium">{shot.size}</dd>
-                    <dt className="text-muted">Góc máy</dt>
-                    <dd className="font-medium">{shot.angle}</dd>
-                    <dt className="text-muted">Bố cục</dt>
-                    <dd>{shot.composition}</dd>
+                <li key={shot.id}>
+                  <div className="relative overflow-hidden rounded-md border-2 border-pencil">
+                    <ShotFrame id={shot.id} />
+                    {/* Số cảnh giữ theo thứ tự quay, kể cả khi đang lọc. */}
+                    <span className={`${badge} left-2`}>Cảnh {result.shots.indexOf(shot) + 1}</span>
+                    <span className={`${badge} right-2`}>{shot.seconds} giây</span>
+                  </div>
+                  <h3 className="mt-3 text-lg font-bold">{shot.title}</h3>
+                  <dl className="mt-1">
+                    <dt className="mt-2 text-xs font-bold text-pencil">Quay gì</dt>
+                    <dd>{shot.what}</dd>
+                    <dt className="mt-2 text-xs font-bold text-pencil">Cách quay</dt>
+                    <dd>{shot.how}</dd>
                   </dl>
+                  <p className="mt-2 text-sm text-muted">
+                    {shot.size} · {shot.angle} · {shot.composition}
+                  </p>
                 </li>
               ))}
             </ol>

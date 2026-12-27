@@ -89,7 +89,7 @@ test("đổi loại và lọc theo chủ thể", () => {
   render(<ShotSuggester />);
   submit("sân bay");
   fireEvent.click(screen.getByRole("button", { name: "Chợ" }));
-  expect(screen.getByText("Rổ rau quả")).toBeTruthy();
+  expect(screen.getByText("Rổ cà chua đầy màu")).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "Chi tiết" }));
   expect(screen.getAllByRole("listitem")).toHaveLength(2);
   expect(screen.getByRole("status").textContent).toBe("Có 2 gợi ý cho sân bay");

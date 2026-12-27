@@ -1,12 +1,21 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-pencil: #1b4fb8;
-  --color-ink: #10213f;
-  --color-muted: #4a5a78;
-  --color-wash: #eaf1fd;
+  --color-plum: #35124d;
+  --color-ink: #1d0f2b;
+  --color-muted: #655574;
+  --color-ground: #f6f3f9;
+  --color-screen: #14081f;
+  --color-gold: #ffc53d;
   --color-danger: #a61b1b;
+  /* Năm nhóm cảnh trên thanh câu chuyện. */
+  --color-intro: #ffc53d;
+  --color-wide: #ff8a5c;
+  --color-medium: #f27bb5;
+  --color-close: #8fd3c8;
+  --color-special: #b9a7ff;
   --font-sans: var(--font-be-vietnam);
+  --font-display: var(--font-bricolage);
 }
 
 :root {
@@ -14,12 +23,12 @@
 }
 
 body {
-  background: #fff;
+  background: var(--color-ground);
   color: var(--color-ink);
   font-family: var(--font-be-vietnam), system-ui, sans-serif;
 }
 
 ::selection {
-  background: var(--color-ink);
+  background: var(--color-plum);
   color: #fff;
 }

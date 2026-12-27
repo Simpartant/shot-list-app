@@ -1,35 +1,67 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useLayoutEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import type { Place } from "@/lib/places/search";
 import type { PlaceType } from "@/lib/shots/detect";
-import { LABELS, suggestShots, type Group, type Suggestion } from "@/lib/shots/suggestions";
+import { LABELS, suggestShots, type Shot, type ShotId, type Suggestion } from "@/lib/shots/suggestions";
+import { defaultShot, visibleShots, type Filter } from "@/lib/shots/view";
+import { ThirdsGrid } from "./composition-guide";
 import { PlaceSearch } from "./place-search";
 import { ReferencePhotos } from "./reference-photos";
-import { readType, saveType, useDoneShots } from "./use-done-shots";
+import { ShotDetail } from "./shot-detail";
 import { ShotFrame } from "./shot-frame";
-import { CompositionNote, ThirdsGrid } from "./composition-guide";
+import { StoryStrip } from "./story-strip";
+import { readType, saveType, useDoneShots } from "./use-done-shots";
 
-type Result = Suggestion & { location: string; photoQuery: string | null };
+// picked: người dùng đã tự chọn loại, nên không báo "chưa nhận ra" nữa.
+type Result = Suggestion & { location: string; photoQuery: string | null; picked: boolean };
 
-const FILTERS: [Group | "all", string][] = [["all", "Tất cả"], ["intro", "Giới thiệu"], ["wide", "Toàn"], ["medium", "Trung"], ["close", "Cận"], ["special", "Đặc biệt"]];
-const badge = "absolute top-2 rounded-full bg-ink px-2 py-0.5 text-xs font-semibold text-white";
-const chip = "rounded-full border-2 border-pencil px-3 py-1.5 text-sm font-medium aria-pressed:bg-ink aria-pressed:border-ink aria-pressed:text-white focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-pencil";
+// Cùng mốc với lớp `lg` của Tailwind.
+const WIDE = "(min-width: 64rem)";
+function watchWide(onChange: () => void) {
+  const media = window.matchMedia?.(WIDE);
+  media?.addEventListener("change", onChange);
+  return () => media?.removeEventListener("change", onChange);
+}
+const isWide = () => window.matchMedia?.(WIDE).matches ?? false;
 
 export function ShotSuggester() {
   const [location, setLocation] = useState("");
   const [error, setError] = useState("");
   const [result, setResult] = useState<Result | null>(null);
-
-  const [filter, setFilter] = useState<Group | "all">("all");
+  const [filter, setFilter] = useState<Filter>("all");
+  const [selectedId, setSelectedId] = useState<ShotId | null>(null);
   const [grid, setGrid] = useState(false);
   const { done, toggle } = useDoneShots(result?.location ?? "");
+  const wide = useSyncExternalStore(watchWide, isWide, () => false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const rows = useRef(new Map<ShotId, HTMLLIElement>());
+  // Chỉ cuộn và chuyển focus sau thao tác chọn cảnh, không làm khi mới có kết quả.
+  // Mỗi lần bấm là một object mới, nên chọn lại cảnh đang chọn vẫn chạy ngay.
+  const [jump, setJump] = useState<{ id: ShotId; focus: boolean } | null>(null);
+
+  const shots = result ? visibleShots(result.shots, filter) : [];
+  const selected = shots.find((shot) => shot.id === selectedId);
+  // Chỉ chọn mặc định khi chưa có cảnh nào, để đánh dấu không làm nhảy cảnh.
+  if (result && !selected) setSelectedId(defaultShot(shots, done));
+
+  useLayoutEffect(() => {
+    if (!jump) return;
+    rows.current.get(jump.id)?.scrollIntoView?.({ block: isWide() ? "nearest" : "start" });
+    if (jump.focus) headingRef.current?.focus();
+  }, [jump]);
+
+  function reset(next: Result) {
+    setFilter("all");
+    setSelectedId(null);
+    setResult(next);
+  }
 
   function show(name: string, type?: PlaceType | null, photoQuery: string | null = null) {
     setError("");
-    setFilter("all");
-    setResult({ location: name, photoQuery, ...suggestShots(name, readType(name) === undefined ? type : readType(name)) });
+    const saved = readType(name);
+    reset({ location: name, photoQuery, picked: saved !== undefined, ...suggestShots(name, saved === undefined ? type : saved) });
     // Cất bàn phím ảo để thấy kết quả.
     if (window.matchMedia?.("(pointer: coarse)").matches) inputRef.current?.blur();
   }
@@ -57,117 +89,162 @@ export function ShotSuggester() {
     show(place.name, place.type, place.name);
   }
 
-  const shots = result?.shots.filter((shot) => filter === "all" || shot.group === filter) ?? [];
+  function changeType(value: string) {
+    if (!result) return;
+    const type = value === "general" ? null : (value as PlaceType);
+    saveType(result.location, type);
+    reset({ ...result, picked: true, ...suggestShots(result.location, type) });
+  }
+
+  function select(shot: Shot, keyboard: boolean) {
+    if (filter !== "all" && shot.group !== filter) setFilter("all");
+    setSelectedId(shot.id);
+    setJump({ id: shot.id, focus: keyboard && wide });
+  }
+
+  function changeFilter(next: Filter) {
+    setFilter(next);
+    if (result && next !== "all") setSelectedId(visibleShots(result.shots, next)[0].id);
+  }
+
+  const number = (shot: Shot) => result!.shots.indexOf(shot) + 1;
+  const detail = selected && (
+    <ShotDetail
+      key={`${result!.location}-${selected.id}`}
+      shot={selected}
+      number={number(selected)}
+      done={done.has(selected.id)}
+      grid={grid}
+      headingRef={headingRef}
+      onGrid={() => setGrid(!grid)}
+      onToggle={() => toggle(selected.id)}
+    />
+  );
 
   return (
     <main className="flex-1">
-      <header className="relative bg-pencil pb-6 pt-8 text-white">
-        <div className="mx-auto max-w-5xl px-4">
-          <h1 className="text-2xl font-bold text-balance sm:text-3xl">Gợi ý góc quay</h1>
-          <form onSubmit={handleSubmit} noValidate className="mt-5 max-w-2xl">
-            <label htmlFor="location" className="block text-sm font-medium">
+      <header className="bg-plum pt-4 pb-5 text-white">
+        <div className="mx-auto max-w-7xl px-4">
+          <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-2 lg:flex-row lg:items-start lg:gap-4">
+            <h1 className={`font-display text-xl font-extrabold lg:leading-12 ${result ? "max-sm:sr-only" : ""}`}>Gợi ý góc quay</h1>
+            <label htmlFor="location" className="sr-only">
               Địa điểm quay
             </label>
-            <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-start">
-              <PlaceSearch
-                value={location}
-                onChange={(value) => {
-                  setLocation(value);
-                  setError("");
-                }}
-                onPick={handlePick}
-                inputRef={inputRef}
-                error={error}
-              />
+            <PlaceSearch
+              value={location}
+              onChange={(value) => {
+                setLocation(value);
+                setError("");
+              }}
+              onPick={handlePick}
+              inputRef={inputRef}
+              error={error}
+              sent={result?.location}
+            />
+            <div className="flex gap-2">
               <button
                 type="submit"
-                className="h-12 rounded-md bg-ink px-5 font-semibold text-white hover:bg-black focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white"
+                className="h-12 flex-1 cursor-pointer rounded-lg bg-gold px-4 font-semibold whitespace-nowrap text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white lg:flex-none"
               >
                 Gợi ý góc quay
               </button>
+              {result && (
+                <select
+                  aria-label="Loại địa điểm"
+                  value={result.placeType ?? "general"}
+                  onChange={(event) => changeType(event.target.value)}
+                  className="h-12 min-w-0 flex-1 cursor-pointer rounded-lg border border-white/50 bg-plum px-2 text-base focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white lg:flex-none"
+                >
+                  {Object.entries(LABELS).map(([value, label]) => (
+                    <option key={value} value={value}>
+                      {label}
+                    </option>
+                  ))}
+                  <option value="general">Chung</option>
+                </select>
+              )}
             </div>
           </form>
+
+          {result && (
+            <>
+              <div className="mt-4 flex flex-wrap items-end justify-between gap-x-4">
+                <div className="min-w-0">
+                  <p className="font-display text-2xl font-extrabold text-balance">{result.story}</p>
+                  <h2 className="text-sm break-words text-white/80">{result.location}</h2>
+                </div>
+                <p className="font-semibold text-gold">
+                  Đã quay {result.shots.filter((shot) => done.has(shot.id)).length}/{result.shots.length} · Tổng khoảng{" "}
+                  {result.shots.reduce((sum, shot) => sum + shot.seconds, 0)} giây
+                </p>
+              </div>
+              <StoryStrip shots={result.shots} done={done} selected={selectedId} filter={filter} onSelect={(shot) => select(shot, false)} onFilter={changeFilter} />
+            </>
+          )}
         </div>
       </header>
 
-      <div className="mx-auto max-w-5xl px-4 py-6">
+      <div className="mx-auto max-w-7xl px-4 py-4">
         <p role="status" className="sr-only">
           {result ? `Có ${shots.length} gợi ý ${result.placeType ? "" : "chung "}cho ${result.location}` : ""}
         </p>
         {result ? (
-          <section>
-            <h2 className="text-lg font-bold break-words">{result.location}</h2>
-            <fieldset className="mt-3">
-              <legend className="text-sm font-medium">Loại địa điểm</legend>
-              <div className="mt-2 flex flex-wrap gap-2">
-                {[...(Object.entries(LABELS) as [PlaceType, string][]), [null, "Chung"] as const].map(([type, label]) => (
-                  <button
-                    key={label}
-                    type="button"
-                    aria-pressed={result.placeType === type}
-                    onClick={() => {
-                      saveType(result.location, type);
-                      setResult({ ...result, ...suggestShots(result.location, type) });
-                    }}
-                    className={chip}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-            </fieldset>
-            {!result.placeType && (
-              <p className="mt-3 rounded-md border-2 border-pencil bg-wash px-3 py-2 font-medium">
+          <section aria-label="Câu chuyện 9 shot">
+            {!result.placeType && !result.picked && (
+              <p className="mb-3 rounded-lg border-2 border-plum bg-white px-3 py-2 font-medium">
                 Chưa nhận ra loại địa điểm, đây là gợi ý chung. Bạn chọn loại ở trên nhé.
               </p>
             )}
-            <p className="mt-3 text-sm text-muted">
-              Dữ liệu mẫu, chưa phải gợi ý riêng cho địa điểm này. Hình vẽ minh họa, không phải ảnh của địa điểm.
+            <p className="text-sm text-muted">
+              Dữ liệu mẫu, chưa phải gợi ý riêng cho địa điểm này. Hình vẽ minh họa, không phải ảnh của địa điểm. Quay và dựng theo số cảnh. Dấu “Đã quay” được lưu trên máy này.
             </p>
-            <h3 className="mt-6 text-xl font-bold">Câu chuyện 9 shot: {result.story}</h3>
-            <p className="mt-1 font-medium">
-              Đã quay {result.shots.filter((shot) => done.has(shot.id)).length}/{result.shots.length} · Tổng khoảng{" "}
-              {result.shots.reduce((sum, shot) => sum + shot.seconds, 0)} giây
-            </p>
-            <p className="text-sm text-muted">Quay và dựng theo số cảnh. Dấu “Đã quay” được lưu trên máy này.</p>
-            <div role="group" aria-label="Lọc gợi ý" className="mt-4 flex flex-wrap gap-2">
-              {FILTERS.map(([value, label]) => (
-                <button key={value} type="button" aria-pressed={filter === value} onClick={() => setFilter(value)} className={chip}>
-                  {label}
-                </button>
-              ))}
+            <div className="mt-4 lg:grid lg:grid-cols-[420px_minmax(0,1fr)] lg:items-start lg:gap-8">
+              <ol aria-label="Danh sách cảnh" className="flex flex-col gap-2">
+                {shots.map((shot) => {
+                  const current = shot === selected;
+                  return (
+                    <li
+                      key={shot.id}
+                      ref={(node) => {
+                        if (node) rows.current.set(shot.id, node);
+                        else rows.current.delete(shot.id);
+                      }}
+                      className={`scroll-mt-2 rounded-xl bg-white p-2 ${current ? "ring-2 ring-plum" : ""}`}
+                    >
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          aria-current={current || undefined}
+                          onClick={(event) => select(shot, event.detail === 0)}
+                          className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-lg text-left focus-visible:outline-3 focus-visible:outline-plum"
+                        >
+                          <span className={`relative block w-24 shrink-0 overflow-hidden rounded-md sm:w-26 ${current ? "max-lg:hidden" : ""}`}>
+                            <ShotFrame id={shot.id} />
+                            {grid && <ThirdsGrid />}
+                          </span>
+                          <span className="min-w-0">
+                            <span className="block font-semibold">
+                              {number(shot)}. {shot.title}
+                            </span>
+                            <span className="block text-[13px] text-ink/80">
+                              {shot.size} · {shot.angle} · <span className="whitespace-nowrap">{shot.seconds} giây</span>
+                            </span>
+                          </span>
+                        </button>
+                        <label className="flex min-h-11 min-w-14 shrink-0 cursor-pointer flex-col items-center justify-center gap-1 rounded-lg text-xs text-muted">
+                          <input type="checkbox" checked={done.has(shot.id)} onChange={() => toggle(shot.id)} className="size-6 accent-plum" />
+                          <span>
+                            Đã quay<span className="sr-only"> cảnh {number(shot)}</span>
+                          </span>
+                        </label>
+                      </div>
+                      {!wide && current && <div className="mt-3">{detail}</div>}
+                    </li>
+                  );
+                })}
+              </ol>
+              {wide && <div key={selected?.id} className="sticky top-4 max-h-[calc(100dvh-2rem)] overflow-y-auto p-1">{detail}</div>}
             </div>
-            <button type="button" aria-pressed={grid} onClick={() => setGrid(!grid)} className={`${chip} mt-3`}>
-              Hiện lưới một phần ba
-            </button>
-            <ol className="mt-5 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-              {shots.map((shot) => (
-                <li key={shot.id}>
-                  <div className="relative overflow-hidden rounded-md border-2 border-pencil">
-                    <ShotFrame id={shot.id} />
-                    {grid && <ThirdsGrid />}
-                    {/* Số cảnh giữ theo thứ tự quay, kể cả khi đang lọc. */}
-                    <span className={`${badge} left-2`}>Cảnh {result.shots.indexOf(shot) + 1}</span>
-                    <span className={`${badge} right-2`}>{shot.seconds} giây</span>
-                  </div>
-                  <h3 className="mt-3 text-lg font-bold">{shot.title}</h3>
-                  <dl className="mt-1">
-                    <dt className="mt-2 text-xs font-bold text-pencil">Quay gì</dt>
-                    <dd>{shot.what}</dd>
-                    <dt className="mt-2 text-xs font-bold text-pencil">Cách quay</dt>
-                    <dd>{shot.how}</dd>
-                  </dl>
-                  <p className="mt-2 text-sm text-muted">
-                    {shot.size} · {shot.angle}
-                  </p>
-                  <CompositionNote id={shot.layout} note={shot.composition} />
-                  <label className="mt-3 flex min-h-11 cursor-pointer items-center gap-3 rounded-md border-2 border-pencil px-3 font-semibold has-checked:border-ink has-checked:bg-ink has-checked:text-white">
-                    <input type="checkbox" checked={done.has(shot.id)} onChange={() => toggle(shot.id)} className="size-5 accent-pencil" />
-                    Đã quay<span className="sr-only"> cảnh {result.shots.indexOf(shot) + 1}</span>
-                  </label>
-                </li>
-              ))}
-            </ol>
             {result.photoQuery && <ReferencePhotos query={result.photoQuery} />}
           </section>
         ) : (

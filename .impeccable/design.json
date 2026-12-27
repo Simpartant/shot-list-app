@@ -1,67 +1,67 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-27T07:19:49.162269+00:00",
+  "generatedAt": "2026-12-27T10:15:16.395347+00:00",
   "title": "Design System: Gợi ý góc quay",
   "extensions": {
     "colorMeta": {
-      "pencil": {
+      "plum": {
         "role": "primary",
-        "displayName": "Xanh bút chì",
-        "canonical": "#1b4fb8",
+        "displayName": "Tím màn nhung",
+        "canonical": "#35124d",
         "tonalRamp": [
-          "oklch(15% 0.085 262)",
-          "oklch(26% 0.170 262)",
-          "oklch(37% 0.170 262)",
-          "oklch(48% 0.170 262)",
-          "oklch(60% 0.170 262)",
-          "oklch(72% 0.170 262)",
-          "oklch(84% 0.170 262)",
-          "oklch(95% 0.085 262)"
+          "oklch(15% 0.052 308)",
+          "oklch(26% 0.105 308)",
+          "oklch(37% 0.105 308)",
+          "oklch(48% 0.105 308)",
+          "oklch(60% 0.105 308)",
+          "oklch(72% 0.105 308)",
+          "oklch(84% 0.105 308)",
+          "oklch(95% 0.052 308)"
         ]
       },
       "ink": {
         "role": "neutral",
-        "displayName": "Mực",
-        "canonical": "#10213f",
+        "displayName": "Mực tím",
+        "canonical": "#1d0f2b",
         "tonalRamp": [
-          "oklch(15% 0.030 262)",
-          "oklch(26% 0.060 262)",
-          "oklch(37% 0.060 262)",
-          "oklch(48% 0.060 262)",
-          "oklch(60% 0.060 262)",
-          "oklch(72% 0.060 262)",
-          "oklch(84% 0.060 262)",
-          "oklch(95% 0.030 262)"
+          "oklch(15% 0.028 305)",
+          "oklch(26% 0.056 305)",
+          "oklch(37% 0.056 305)",
+          "oklch(48% 0.056 305)",
+          "oklch(60% 0.056 305)",
+          "oklch(72% 0.056 305)",
+          "oklch(84% 0.056 305)",
+          "oklch(95% 0.028 305)"
         ]
       },
       "muted": {
         "role": "neutral",
         "displayName": "Mực nhạt",
-        "canonical": "#4a5a78",
+        "canonical": "#655574",
         "tonalRamp": [
-          "oklch(15% 0.025 262)",
-          "oklch(26% 0.050 262)",
-          "oklch(37% 0.050 262)",
-          "oklch(48% 0.050 262)",
-          "oklch(60% 0.050 262)",
-          "oklch(72% 0.050 262)",
-          "oklch(84% 0.050 262)",
-          "oklch(95% 0.025 262)"
+          "oklch(15% 0.026 308)",
+          "oklch(26% 0.053 308)",
+          "oklch(37% 0.053 308)",
+          "oklch(48% 0.053 308)",
+          "oklch(60% 0.053 308)",
+          "oklch(72% 0.053 308)",
+          "oklch(84% 0.053 308)",
+          "oklch(95% 0.026 308)"
         ]
       },
-      "wash": {
+      "ground": {
         "role": "neutral",
-        "displayName": "Nền wash",
-        "canonical": "#eaf1fd",
+        "displayName": "Nền sương",
+        "canonical": "#f6f3f9",
         "tonalRamp": [
-          "oklch(15% 0.010 262)",
-          "oklch(26% 0.020 262)",
-          "oklch(37% 0.020 262)",
-          "oklch(48% 0.020 262)",
-          "oklch(60% 0.020 262)",
-          "oklch(72% 0.020 262)",
-          "oklch(84% 0.020 262)",
-          "oklch(95% 0.010 262)"
+          "oklch(15% 0.004 308)",
+          "oklch(26% 0.009 308)",
+          "oklch(37% 0.009 308)",
+          "oklch(48% 0.009 308)",
+          "oklch(60% 0.009 308)",
+          "oklch(72% 0.009 308)",
+          "oklch(84% 0.009 308)",
+          "oklch(95% 0.004 308)"
         ]
       },
       "paper": {
@@ -69,14 +69,44 @@
         "displayName": "Giấy",
         "canonical": "#ffffff",
         "tonalRamp": [
-          "oklch(15% 0.000 262)",
-          "oklch(26% 0.000 262)",
-          "oklch(37% 0.000 262)",
-          "oklch(48% 0.000 262)",
-          "oklch(60% 0.000 262)",
-          "oklch(72% 0.000 262)",
-          "oklch(84% 0.000 262)",
-          "oklch(95% 0.000 262)"
+          "oklch(15% 0.000 90)",
+          "oklch(26% 0.000 90)",
+          "oklch(37% 0.000 90)",
+          "oklch(48% 0.000 90)",
+          "oklch(60% 0.000 90)",
+          "oklch(72% 0.000 90)",
+          "oklch(84% 0.000 90)",
+          "oklch(95% 0.000 90)"
+        ]
+      },
+      "screen": {
+        "role": "neutral",
+        "displayName": "Phòng chiếu",
+        "canonical": "#14081f",
+        "tonalRamp": [
+          "oklch(15% 0.024 306)",
+          "oklch(26% 0.048 306)",
+          "oklch(37% 0.048 306)",
+          "oklch(48% 0.048 306)",
+          "oklch(60% 0.048 306)",
+          "oklch(72% 0.048 306)",
+          "oklch(84% 0.048 306)",
+          "oklch(95% 0.024 306)"
+        ]
+      },
+      "gold": {
+        "role": "secondary",
+        "displayName": "Vàng liên hoan",
+        "canonical": "#ffc53d",
+        "tonalRamp": [
+          "oklch(15% 0.079 84)",
+          "oklch(26% 0.157 84)",
+          "oklch(37% 0.157 84)",
+          "oklch(48% 0.157 84)",
+          "oklch(60% 0.157 84)",
+          "oklch(72% 0.157 84)",
+          "oklch(84% 0.157 84)",
+          "oklch(95% 0.079 84)"
         ]
       },
       "danger": {
@@ -84,25 +114,104 @@
         "displayName": "Đỏ lỗi",
         "canonical": "#a61b1b",
         "tonalRamp": [
-          "oklch(15% 0.085 27)",
-          "oklch(26% 0.170 27)",
-          "oklch(37% 0.170 27)",
-          "oklch(48% 0.170 27)",
-          "oklch(60% 0.170 27)",
-          "oklch(72% 0.170 27)",
-          "oklch(84% 0.170 27)",
-          "oklch(95% 0.085 27)"
+          "oklch(15% 0.087 27)",
+          "oklch(26% 0.174 27)",
+          "oklch(37% 0.174 27)",
+          "oklch(48% 0.174 27)",
+          "oklch(60% 0.174 27)",
+          "oklch(72% 0.174 27)",
+          "oklch(84% 0.174 27)",
+          "oklch(95% 0.087 27)"
+        ]
+      },
+      "intro": {
+        "role": "tertiary",
+        "displayName": "Vàng mở màn",
+        "canonical": "#ffc53d",
+        "tonalRamp": [
+          "oklch(15% 0.079 84)",
+          "oklch(26% 0.157 84)",
+          "oklch(37% 0.157 84)",
+          "oklch(48% 0.157 84)",
+          "oklch(60% 0.157 84)",
+          "oklch(72% 0.157 84)",
+          "oklch(84% 0.157 84)",
+          "oklch(95% 0.079 84)"
+        ]
+      },
+      "wide": {
+        "role": "tertiary",
+        "displayName": "Cam toàn cảnh",
+        "canonical": "#ff8a5c",
+        "tonalRamp": [
+          "oklch(15% 0.077 42)",
+          "oklch(26% 0.155 42)",
+          "oklch(37% 0.155 42)",
+          "oklch(48% 0.155 42)",
+          "oklch(60% 0.155 42)",
+          "oklch(72% 0.155 42)",
+          "oklch(84% 0.155 42)",
+          "oklch(95% 0.077 42)"
+        ]
+      },
+      "medium": {
+        "role": "tertiary",
+        "displayName": "Hồng trung cảnh",
+        "canonical": "#f27bb5",
+        "tonalRamp": [
+          "oklch(15% 0.079 351)",
+          "oklch(26% 0.159 351)",
+          "oklch(37% 0.159 351)",
+          "oklch(48% 0.159 351)",
+          "oklch(60% 0.159 351)",
+          "oklch(72% 0.159 351)",
+          "oklch(84% 0.159 351)",
+          "oklch(95% 0.079 351)"
+        ]
+      },
+      "close": {
+        "role": "tertiary",
+        "displayName": "Ngọc cận cảnh",
+        "canonical": "#8fd3c8",
+        "tonalRamp": [
+          "oklch(15% 0.035 183)",
+          "oklch(26% 0.070 183)",
+          "oklch(37% 0.070 183)",
+          "oklch(48% 0.070 183)",
+          "oklch(60% 0.070 183)",
+          "oklch(72% 0.070 183)",
+          "oklch(84% 0.070 183)",
+          "oklch(95% 0.035 183)"
+        ]
+      },
+      "special": {
+        "role": "tertiary",
+        "displayName": "Tím oải hương",
+        "canonical": "#b9a7ff",
+        "tonalRamp": [
+          "oklch(15% 0.062 293)",
+          "oklch(26% 0.125 293)",
+          "oklch(37% 0.125 293)",
+          "oklch(48% 0.125 293)",
+          "oklch(60% 0.125 293)",
+          "oklch(72% 0.125 293)",
+          "oklch(84% 0.125 293)",
+          "oklch(95% 0.062 293)"
         ]
       }
     },
     "typographyMeta": {
       "headline": {
         "displayName": "Headline",
-        "purpose": "Tiêu đề trang."
+        "purpose": "Tên câu chuyện và tên cảnh."
       },
       "title": {
         "displayName": "Title",
-        "purpose": "Tên địa điểm."
+        "purpose": "Tên app, tiêu đề mục."
+      },
+      "lead": {
+        "displayName": "Lead",
+        "purpose": "Nội dung Quay gì."
       },
       "body": {
         "displayName": "Body",
@@ -110,7 +219,15 @@
       },
       "label": {
         "displayName": "Label",
-        "purpose": "Nhãn và thông số."
+        "purpose": "Nhãn và nút chữ."
+      },
+      "meta": {
+        "displayName": "Meta",
+        "purpose": "Thông số trong dòng cảnh."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Nguồn, ghi công, Đã quay."
       }
     },
     "shadows": [],
@@ -130,81 +247,113 @@
     {
       "name": "Nút chính",
       "kind": "button",
-      "description": "Gửi form gợi ý.",
-      "html": "<button class=\"ds-btn\">Gợi ý góc quay</button>",
-      "css": ".ds-btn{font-family:'Be Vietnam Pro',system-ui,sans-serif;height:48px;padding:0 20px;border:0;border-radius:6px;background:#10213f;color:#fff;font-weight:600}.ds-btn:hover{background:#000}.ds-btn:focus-visible{outline:3px solid #fff;outline-offset:2px}",
+      "description": "Gửi form và đánh dấu đã quay.",
+      "html": "<button class=\"ds-btn\">Đánh dấu đã quay</button>",
+      "css": ".ds-btn{font-family:'Be Vietnam Pro',system-ui,sans-serif;height:48px;padding:0 20px;border-radius:8px;font-weight:600;cursor:pointer;border:0;background:#ffc53d;color:#1d0f2b}.ds-btn:focus-visible{outline:3px solid #35124d;outline-offset:2px}",
       "refersTo": "button-primary"
     },
     {
-      "name": "Ô nhập",
+      "name": "Nút viền",
+      "kind": "button",
+      "description": "Bỏ dấu cảnh đã quay.",
+      "html": "<button class=\"ds-btn-outline\">Bỏ dấu đã quay</button>",
+      "css": ".ds-btn-outline{font-family:'Be Vietnam Pro',system-ui,sans-serif;height:48px;padding:0 20px;border-radius:8px;font-weight:600;cursor:pointer;border:2px solid #35124d;background:transparent;color:#35124d}.ds-btn-outline:focus-visible{outline:3px solid #35124d;outline-offset:2px}",
+      "refersTo": "button-outline"
+    },
+    {
+      "name": "Ô tìm địa điểm",
       "kind": "input",
-      "description": "Địa điểm quay, trên dải xanh.",
-      "html": "<input class=\"ds-input\" placeholder=\"Ví dụ: quán cà phê ở Đà Lạt\">",
-      "css": ".ds-input{font-family:'Be Vietnam Pro',system-ui,sans-serif;height:48px;width:100%;padding:0 12px;border:0;border-radius:6px;background:#fff;color:#10213f;font-size:1rem}.ds-input::placeholder{color:#4a5a78}.ds-input:focus-visible{outline:3px solid #fff;outline-offset:2px}",
+      "description": "Trên đầu trang tím.",
+      "html": "<input class=\"ds-input\" placeholder=\"Ví dụ: Chợ Bến Thành\">",
+      "css": ".ds-input{font-family:'Be Vietnam Pro',system-ui,sans-serif;height:48px;width:100%;padding:0 12px;border:0;border-radius:8px;background:#fff;color:#1d0f2b;font-size:1rem}.ds-input::placeholder{color:#655574}.ds-input:focus-visible{outline:3px solid #fff;outline-offset:2px}",
       "refersTo": "input"
     },
     {
-      "name": "Dải đầu trang",
+      "name": "Thanh câu chuyện",
       "kind": "custom",
-      "description": "Chứa tiêu đề và form.",
-      "html": "<div class=\"ds-band\">Gợi ý góc quay</div>",
-      "css": ".ds-band{font-family:'Be Vietnam Pro',system-ui,sans-serif;background:#1b4fb8;color:#fff;padding:32px 16px 24px;font-size:1.5rem;font-weight:700}",
-      "refersTo": "header-band"
+      "description": "Mỗi đoạn một cảnh, rộng theo số giây.",
+      "html": "<div class=\"ds-strip\"><button class=\"ds-seg\" style=\"flex-grow:3;background:#ffc53d\" aria-current=\"true\">1</button><button class=\"ds-seg\" style=\"flex-grow:5;background:#ff8a5c\">2</button><button class=\"ds-seg\" style=\"flex-grow:4;background:#f27bb5\">3</button><button class=\"ds-seg\" style=\"flex-grow:3;background:#8fd3c8\">4</button><button class=\"ds-seg\" style=\"flex-grow:4;background:#b9a7ff\">5</button></div>",
+      "css": ".ds-strip{display:flex;gap:2px;background:#35124d;padding:8px}.ds-seg{font-family:'Be Vietnam Pro',system-ui,sans-serif;flex-basis:0;min-width:24px;height:44px;border:0;border-radius:4px;color:#1d0f2b;font-size:.875rem;font-weight:600;cursor:pointer}.ds-seg[aria-current]{box-shadow:inset 0 0 0 3px #1d0f2b}.ds-seg:focus-visible{outline:3px solid #fff;outline-offset:2px}",
+      "refersTo": "story-segment"
+    },
+    {
+      "name": "Nút lọc nhóm",
+      "kind": "chip",
+      "description": "Lọc danh sách theo nhóm cảnh.",
+      "html": "<div class=\"ds-chips\"><button class=\"ds-chip\" aria-pressed=\"false\"><i></i>Toàn</button></div>",
+      "css": ".ds-chips{background:#35124d;padding:8px}.ds-chip{font-family:'Be Vietnam Pro',system-ui,sans-serif;display:flex;align-items:center;gap:8px;min-height:32px;padding:0 12px;border:1px solid rgba(255,255,255,.5);border-radius:9999px;background:transparent;color:#fff;font-size:.875rem;cursor:pointer}.ds-chip i{width:10px;height:10px;border-radius:4px;background:#ff8a5c}.ds-chip[aria-pressed=true]{background:#fff;color:#1d0f2b;font-weight:600}.ds-chip:focus-visible{outline:3px solid #fff;outline-offset:2px}",
+      "refersTo": "filter-chip"
+    },
+    {
+      "name": "Dòng cảnh",
+      "kind": "card",
+      "description": "Một cảnh trong danh sách, đang chọn.",
+      "html": "<div class=\"ds-row\"><span class=\"ds-thumb\"></span><span class=\"ds-text\"><b>1. Mặt tiền quán</b><small>Toàn cảnh · Ngang tầm mắt · 3 giây</small></span><label class=\"ds-done\"><input type=\"checkbox\">Đã quay</label></div>",
+      "css": ".ds-row{font-family:'Be Vietnam Pro',system-ui,sans-serif;display:flex;align-items:center;gap:8px;padding:8px;border-radius:12px;background:#fff;color:#1d0f2b;box-shadow:0 0 0 2px #35124d}.ds-thumb{width:104px;aspect-ratio:16/9;border-radius:6px;background:#cfe4fa;flex:none}.ds-text{flex:1;min-width:0;display:flex;flex-direction:column}.ds-text b{font-weight:600}.ds-text small{font-size:13px;opacity:.8}.ds-done{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:56px;font-size:.75rem;color:#655574}.ds-done input{width:24px;height:24px;accent-color:#35124d}",
+      "refersTo": "shot-row"
+    },
+    {
+      "name": "Khung chiếu",
+      "kind": "custom",
+      "description": "Hình lớn của cảnh đang chọn và tên cảnh.",
+      "html": "<div><div class=\"ds-screen\"><svg viewBox=\"0 0 320 180\" aria-hidden=\"true\"><rect width=\"320\" height=\"180\" fill=\"#cfe4fa\"/><rect x=\"50\" y=\"36\" width=\"220\" height=\"120\" fill=\"#f6ead2\"/><rect x=\"50\" y=\"36\" width=\"220\" height=\"28\" fill=\"#8a5a3b\"/><rect x=\"140\" y=\"96\" width=\"40\" height=\"60\" rx=\"3\" fill=\"#10213f\"/><rect y=\"156\" width=\"320\" height=\"24\" fill=\"#c9bfae\"/></svg></div><h3 class=\"ds-title\">1. Mặt tiền quán</h3></div>",
+      "css": ".ds-screen{padding:8px;border-radius:12px;background:#14081f}.ds-screen svg{display:block;width:100%;aspect-ratio:16/9;border-radius:4px}.ds-title{font-family:'Bricolage Grotesque','Be Vietnam Pro',system-ui,sans-serif;font-size:1.5rem;font-weight:800;color:#1d0f2b;margin:12px 0 0}",
+      "refersTo": "screen-frame"
     },
     {
       "name": "Thông báo",
       "kind": "card",
       "description": "Báo gợi ý chung.",
-      "html": "<p class=\"ds-notice\">Chưa nhận ra loại địa điểm, đây là gợi ý chung.</p>",
-      "css": ".ds-notice{font-family:'Be Vietnam Pro',system-ui,sans-serif;background:#eaf1fd;color:#10213f;border:2px solid #1b4fb8;border-radius:6px;padding:8px 12px;font-weight:500}",
+      "html": "<p class=\"ds-notice\">Chưa nhận ra loại địa điểm, đây là gợi ý chung. Bạn chọn loại ở trên nhé.</p>",
+      "css": ".ds-notice{font-family:'Be Vietnam Pro',system-ui,sans-serif;background:#fff;color:#1d0f2b;border:2px solid #35124d;border-radius:8px;padding:8px 12px;font-weight:500}",
       "refersTo": "notice"
-    },
-    {
-      "name": "Khung hình",
-      "kind": "custom",
-      "description": "Sơ đồ cỡ cảnh và góc máy.",
-      "html": "<svg class=\"ds-frame\" viewBox=\"0 0 160 90\" aria-hidden=\"true\"><path d=\"M53.3 0V90M106.7 0V90M0 30H160M0 60H160\" stroke=\"currentColor\" stroke-opacity=\".25\" fill=\"none\"/><path d=\"M0 34H160\" stroke=\"currentColor\" stroke-width=\"1.5\"/><circle cx=\"53.3\" cy=\"34\" r=\"11\" fill=\"currentColor\"/><path d=\"M33.5 90V62.6a19.8 16.5 0 0 1 39.6 0V90z\" fill=\"currentColor\"/></svg>",
-      "css": ".ds-frame{display:block;width:100%;aspect-ratio:16/9;background:#eaf1fd;color:#1b4fb8;border:2px solid #1b4fb8;border-radius:4px}",
-      "refersTo": "shot-frame"
-    },
-    {
-      "name": "Mục cảnh",
-      "kind": "custom",
-      "description": "Khung trước, thông số sau.",
-      "html": "<div class=\"ds-shot\"><svg class=\"ds-frame\" viewBox=\"0 0 160 90\" aria-hidden=\"true\"><path d=\"M53.3 0V90M106.7 0V90M0 30H160M0 60H160\" stroke=\"currentColor\" stroke-opacity=\".25\" fill=\"none\"/><path d=\"M0 34H160\" stroke=\"currentColor\" stroke-width=\"1.5\"/><circle cx=\"53.3\" cy=\"34\" r=\"11\" fill=\"currentColor\"/><path d=\"M33.5 90V62.6a19.8 16.5 0 0 1 39.6 0V90z\" fill=\"currentColor\"/></svg><h3>Trung cảnh nhân vật</h3><dl><dt>Cỡ cảnh</dt><dd>Trung cảnh</dd><dt>Góc máy</dt><dd>Ngang tầm mắt</dd></dl></div>",
-      "css": ".ds-shot{font-family:'Be Vietnam Pro',system-ui,sans-serif;color:#10213f}.ds-frame{display:block;width:100%;aspect-ratio:16/9;background:#eaf1fd;color:#1b4fb8;border:2px solid #1b4fb8;border-radius:4px}.ds-shot h3{margin:12px 0 4px;font-size:1rem;font-weight:700}.ds-shot dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-size:.875rem}.ds-shot dt{color:#4a5a78}.ds-shot dd{margin:0;font-weight:500}"
     }
   ],
   "narrative": {
-    "northStar": "Sổ storyboard",
-    "overview": "Kết quả đọc như một trang storyboard: nhìn khung hình trước, đọc chữ sau. Giấy trắng, xanh bút chì cho dải đầu trang và đường khung, mực xanh đậm cho chữ. Giao diện phục vụ thao tác trên điện thoại, bằng tiếng Việt. Từ chối lưới thẻ có icon.",
+    "northStar": "Chương trình liên hoan phim",
+    "overview": "Câu chuyện 9 cảnh đọc như một chương trình chiếu: thấy cả thời lượng trước, rồi từng cảnh. Đầu trang tím đậm mang ô tìm, tên câu chuyện và thanh 9 đoạn; bên dưới là nền sáng ngả tím với danh sách cảnh và một hình lớn trong khung tối như màn chiếu. Vàng dành cho hành động chính, năm màu dành cho năm nhóm cảnh.\n\nGiao diện dùng cả trên điện thoại khi đi quay lẫn trên máy tính khi chuẩn bị, hoàn toàn bằng tiếng Việt. Từ chối chồng thẻ dài và hàng nút.",
     "keyCharacteristics": [
-      "Khung sơ đồ 16:9 có lưới một phần ba, vẽ theo cỡ cảnh và góc máy.",
-      "Phẳng, không đổ bóng.",
-      "Một họ chữ, chỉ chế độ sáng."
+      "Thanh câu chuyện: mỗi đoạn là một cảnh, rộng theo số giây.",
+      "Danh sách gọn kèm một phần chi tiết; luôn có một cảnh đang chọn.",
+      "Hình minh họa phẳng 16:9, vẽ đúng thứ cần quay cho từng gợi ý (90 hình).",
+      "Phẳng, không đổ bóng, không thêm chuyển động, chỉ chế độ sáng."
     ],
     "rules": [
       {
-        "name": "The Pencil Draws Rule",
-        "body": "Xanh bút chì dùng để vẽ khung và phủ đầu trang; hành động bấm dùng mực.",
+        "name": "The Gold Means Do Rule",
+        "body": "Nền vàng đặc trên nút là hành động chính; vàng ngoài nút chỉ là tiến độ hoặc nhóm giới thiệu.",
         "section": "colors"
+      },
+      {
+        "name": "The Color Plus Label Rule",
+        "body": "Màu nhóm luôn đi kèm số cảnh hoặc tên nhóm; không bao giờ là tín hiệu duy nhất.",
+        "section": "colors"
+      },
+      {
+        "name": "The Display Sparingly Rule",
+        "body": "Bricolage chỉ dành cho tên app, tên câu chuyện, tên cảnh và tiêu đề mục.",
+        "section": "typography"
       }
     ],
     "dos": [
+      "**Do** cho thấy cả thời lượng câu chuyện trước, rồi mới tới từng cảnh.",
       "**Do** đặt khung hình trước chữ cho mỗi cảnh.",
       "**Do** hiện sẵn cỡ cảnh, góc máy, không giấu sau thao tác bấm.",
       "**Do** ghi rõ \"Dữ liệu mẫu\" và thông báo khi là gợi ý chung.",
-      "**Do** viết toàn bộ giao diện bằng tiếng Việt."
+      "**Do** viết toàn bộ giao diện bằng tiếng Việt.",
+      "**Do** giữ viền focus nhìn thấy được trên cả nền tím lẫn nền sáng."
     ],
     "donts": [
+      "**Don't** chồng thẻ cảnh dài hay bày hàng nút.",
       "**Don't** dùng lưới thẻ có icon.",
       "**Don't** đổ bóng để tạo chiều sâu.",
-      "**Don't** để khung hình là nguồn thông tin duy nhất."
+      "**Don't** để khung hình là nguồn thông tin duy nhất.",
+      "**Don't** phân biệt nhóm cảnh chỉ bằng màu."
     ]
   },
   "designMdFingerprint": {
     "algorithm": "sha256",
     "normalization": "lf-v1",
-    "digest": "af3a36936ae899e55c0293aff94a95bd0dd3457501d0828ec5927471b6900441"
+    "digest": "b568ba9b602312716a249a28c3ba91d7e89dc6eb0900a8a2ec888b0e2b562ab8"
   }
 }

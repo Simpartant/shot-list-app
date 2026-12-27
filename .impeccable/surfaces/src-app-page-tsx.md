@@ -7,19 +7,20 @@ related_targets: []
 
 # Surface: gợi ý góc quay (/)
 
-Mode: operate. Audience: creator chuẩn bị buổi quay, thường trên điện thoại. Job: nhập địa điểm, đọc 5 gợi ý.
-Constraints: tiếng Việt; "Dữ liệu mẫu" và thông báo gợi ý chung phải rõ; không giấu cỡ cảnh, góc máy sau thao tác bấm.
+Mode: operate. Audience: creator chuẩn bị và đi quay, dùng cả điện thoại lẫn máy tính. Job: nhập địa điểm, xem câu chuyện 9 shot, đánh dấu cảnh đã quay.
+Constraints: tiếng Việt; "Dữ liệu mẫu" và thông báo gợi ý chung phải rõ; không giấu cỡ cảnh, góc máy sau thao tác bấm; giữ 90 hình vẽ.
+Spec: docs/superpowers/specs/2026-12-27-giao-dien-moi-design.md
 
 ## Direction contract
 
-THESIS: Năm gợi ý đọc như một trang storyboard: khung hình nhìn trước, chữ sau. Từ chối lưới thẻ có icon.
+THESIS: Câu chuyện 9 cảnh đọc như một chương trình chiếu: thấy cả thời lượng trước, rồi từng cảnh. Từ chối chồng thẻ dài và hàng nút.
 
-OWN-WORLD: Nền giấy trắng, xanh bút chì storyboard phủ cả phần đầu trang và đường khung, mực xanh đậm. Khung 16:9 có lưới một phần ba. Be Vietnam Pro.
+OWN-WORLD: Đầu trang tím đậm, vàng cho hành động chính, năm màu cho năm nhóm cảnh, khung hình tối như màn chiếu. Tiêu đề Bricolage Grotesque, thân Be Vietnam Pro.
 
-STORY: Nhập địa điểm, thấy loại được nhận ra và ghi chú dữ liệu mẫu, lướt 5 khung.
+STORY: Nhập địa điểm, thấy thanh 9 đoạn, chọn cảnh, quay, đánh dấu.
 
-FIRST VIEWPORT: Dải xanh đầu trang chứa tiêu đề, ô nhập và nút "Gợi ý góc quay". Ngay dưới là kết quả, khung đầu tiên thấy được trên 360px.
+FIRST VIEWPORT: Ô tìm và chọn loại, tên câu chuyện, thanh 9 đoạn, rồi danh sách bên trái và hình lớn bên phải (điện thoại: cảnh đang chọn mở ngay trong danh sách).
 
-FORM: Sổ storyboard, vị trí 4, seed:b0aed23816048b4a (roll rút gọn, không có challenger). Khung sơ đồ vẽ theo cỡ cảnh và góc máy.
+FORM: Chương trình liên hoan phim, vị trí 5, seed:034587e1ddb3a019 (roll rút gọn, không có challenger).
 
 FINISH: "unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance"

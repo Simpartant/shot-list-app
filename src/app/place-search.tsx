@@ -10,9 +10,11 @@ type Props = {
   onPick: (place: Place) => void;
   inputRef: RefObject<HTMLInputElement | null>;
   error: string;
+  /** Địa điểm vừa gửi: đã có kết quả thì thôi báo không tìm được. */
+  sent?: string;
 };
 
-export function PlaceSearch({ value, onChange, onPick, inputRef, error }: Props) {
+export function PlaceSearch({ value, onChange, onPick, inputRef, error, sent }: Props) {
   // Chỉ tìm khi người dùng đang gõ, không tìm lại sau khi đã chọn hoặc gửi.
   const [query, setQuery] = useState("");
   const [found, setFound] = useState<{ query: string; places: Place[]; failed: boolean } | null>(null);
@@ -66,7 +68,7 @@ export function PlaceSearch({ value, onChange, onPick, inputRef, error }: Props)
   }
 
   return (
-    <div className="relative min-w-0 sm:flex-1">
+    <div className="relative min-w-0 lg:max-w-xl lg:flex-1">
       <input
         ref={inputRef}
         id="location"
@@ -91,14 +93,14 @@ export function PlaceSearch({ value, onChange, onPick, inputRef, error }: Props)
         enterKeyHint="search"
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? "location-error location-note" : "location-note"}
-        className="h-12 w-full rounded-md bg-white px-3 text-base text-ink placeholder:text-muted focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white"
+        className="h-12 w-full rounded-lg bg-white px-3 text-base text-ink placeholder:text-muted focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white"
       />
       <ul
         id="place-options"
         role="listbox"
         aria-label="Địa điểm gợi ý"
         hidden={!places.length}
-        className="absolute inset-x-0 top-13 z-10 overflow-hidden rounded-md border-2 border-pencil bg-white text-ink"
+        className="absolute inset-x-0 top-13 z-10 overflow-hidden rounded-lg border-2 border-plum bg-white text-ink"
       >
         {places.map((place, i) => (
           <li
@@ -109,7 +111,7 @@ export function PlaceSearch({ value, onChange, onPick, inputRef, error }: Props)
             // Giữ focus ở ô nhập để danh sách không đóng trước khi kịp chọn.
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => pick(place)}
-            className="cursor-pointer px-3 py-2 break-words aria-selected:bg-wash hover:bg-wash"
+            className="cursor-pointer px-3 py-2 break-words aria-selected:bg-ground hover:bg-ground"
           >
             <span className="block font-medium">{place.name}</span>
             <span className="block text-sm text-muted">
@@ -123,12 +125,17 @@ export function PlaceSearch({ value, onChange, onPick, inputRef, error }: Props)
           {error}
         </p>
       )}
-      {current && !current.places.length && (
+      {open && wanted.length >= 3 && !current && (
+        <p className="mt-2 text-sm">
+          Đang tìm…
+        </p>
+      )}
+      {current && !current.places.length && wanted !== sent && (
         <p role="status" className="mt-2 text-sm">
           {current.failed ? "Không tìm được địa điểm lúc này." : "Không thấy địa điểm nào."} Bạn vẫn có thể bấm “Gợi ý góc quay”.
         </p>
       )}
-      <p id="location-note" className="mt-2 text-sm">
+      <p id="location-note" className="mt-1 text-xs text-white/80">
         Chữ bạn gõ được gửi tới Photon để tìm địa điểm. Dữ liệu ©{" "}
         <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="underline">
           OpenStreetMap

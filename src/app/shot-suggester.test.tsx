@@ -487,6 +487,36 @@ test.each([
   type("ben th");
   await screen.findByRole("option", { name: /Chợ Bến Thành/ });
   use();
-  expect(await screen.findByRole("option", { name: /Bến Thượng/ })).toBeTruthy();
-  expect(screen.queryByRole("option", { name: /trên bản đồ/ })).toBeNull();
+  await screen.findByRole("option", { name: /Bến Thượng/ });
+  const listed = screen.getAllByRole("option").map((option) => option.textContent);
+  expect(listed).toHaveLength(2);
+  expect(listed[0]).toContain("Chợ Bến Thành");
+  expect(listed[1]).toContain("Bến Thượng");
+});
+
+test("kết quả bản đồ trùng gợi ý có sẵn thì không lặp", async () => {
+  fetchMock.mockImplementationOnce(async () =>
+    Response.json([{ name: "Chợ Bến Thành", category: "amenity", type: "marketplace", address: { city: "TP HCM", country: "Việt Nam" } }]),
+  );
+  render(<ShotSuggester />);
+  type("ben th");
+  await screen.findByRole("option", { name: /Chợ Bến Thành/ });
+  enter();
+  await vi.waitFor(() => expect(screen.queryByText("Đang tìm…")).toBeNull());
+  expect(screen.getAllByRole("option")).toHaveLength(1);
+});
+
+test.each([
+  ["không thấy gì", async () => Response.json([])],
+  ["mất mạng", async () => Promise.reject(new TypeError("offline"))],
+])("có gợi ý sẵn mà tìm %s: gợi ý còn nguyên, Enter ra cảnh theo chữ đã gõ", async (_case, reply) => {
+  fetchMock.mockImplementationOnce(reply);
+  render(<ShotSuggester />);
+  type("ben th");
+  await screen.findByRole("option", { name: /Chợ Bến Thành/ });
+  enter();
+  await screen.findByText(/Không (thấy|tìm được) địa điểm/);
+  expect(screen.getByRole("option", { name: /Chợ Bến Thành/ })).toBeTruthy();
+  expect(enter()).toBe(true);
+  expect(shotsShown()).toBeNull();
 });

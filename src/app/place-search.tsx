@@ -29,9 +29,12 @@ export function PlaceSearch({ value, onChange, onPick, inputRef, error, sent }: 
   const wanted = value.trim();
   const current = found?.query === wanted ? found : null;
   const local = useMemo(() => (index && wanted !== sent ? index.search(wanted) : []), [index, wanted, sent]);
-  const listed = searching ? [] : (current?.places ?? local);
+  const listed = useMemo(() => {
+    const extra = current?.places.filter((found) => !local.some((known) => known.name === found.name && found.area.startsWith(known.area)));
+    return [...local, ...(extra ?? [])];
+  }, [current, local]);
   const places = open ? listed : [];
-  const mapRow = open && !current && !searching && local.length > 0 ? places.length : -1;
+  const mapRow = open && (!current || current.failed) && !searching && local.length > 0 ? places.length : -1;
   const rows = mapRow < 0 ? places.length : places.length + 1;
   const idle = wanted.length >= 3 && wanted !== sent && !searching;
   const unlisted = idle && !current && !local.length && (index !== null || listFailed);
@@ -89,7 +92,7 @@ export function PlaceSearch({ value, onChange, onPick, inputRef, error, sent }: 
         search();
         return;
       }
-      const place = places[active] ?? (current ? places[0] : undefined);
+      const place = places[active] ?? (current?.places.length ? places[0] : undefined);
       if (place) {
         event.preventDefault();
         pick(place);

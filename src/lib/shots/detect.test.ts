@@ -15,7 +15,12 @@ test.each([
   ["  CÔNG VIÊN,  Tao Đàn ", "nature"],
   ["quan ca phe ở Đà Lạt", "cafe"],
   ["bai bien Mỹ Khê", "beach"],
-  ["resort o Nha Trang", null],
+  ["resort o Nha Trang", "hotel"],
+  ["khách sạn phố cổ", "hotel"],
+  ["homestay Sa Pa", "hotel"],
+  ["nha nghi ven ho", "hotel"],
+  ["quan pho Thìn", "restaurant"],
+  ["quán ăn Ngon", "restaurant"],
   ["chợ ở Nhà Bè", "market"],
   ["Chợ Bến Thành", "market"],
   ["quà cho bé", null],
@@ -41,7 +46,7 @@ test.each([
   ["thành phố Đà Lạt", null],
   ["thanh pho da lat", null],
   ["Hồ Chí Minh", null],
-  ["nhà hàng", null],
+  ["nhà hàng", "restaurant"],
   ["", null],
 ])("%s → %s", (input, expected) => {
   expect(detectPlaceType(input)).toBe(expected);

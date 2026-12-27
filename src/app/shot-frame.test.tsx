@@ -6,7 +6,7 @@ import { ShotFrame } from "./shot-frame";
 
 afterEach(cleanup);
 
-test("cả 99 gợi ý đều có hình riêng, không hình nào trùng nhau", () => {
+test("cả 117 gợi ý đều có hình riêng, không hình nào trùng nhau", () => {
   const types = [...(Object.keys(LABELS) as PlaceType[]), null];
   const drawings = types.flatMap((type) =>
     suggestShots("x", type).shots.map(({ id }) => {
@@ -16,7 +16,7 @@ test("cả 99 gợi ý đều có hình riêng, không hình nào trùng nhau", 
       return markup;
     }),
   );
-  expect(drawings).toHaveLength(99);
-  expect(new Set(drawings).size).toBe(99);
+  expect(drawings).toHaveLength(117);
+  expect(new Set(drawings).size).toBe(117);
   for (const markup of drawings) expect(markup).not.toBe("");
 });

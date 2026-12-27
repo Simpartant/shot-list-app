@@ -36,3 +36,20 @@ test("ô nhập giới hạn 100 ký tự", () => {
   render(<ShotSuggester />);
   expect(screen.getByLabelText("Địa điểm quay").getAttribute("maxlength")).toBe("100");
 });
+
+test("lỗi để trống đưa con trỏ về ô nhập và biến mất khi gõ lại", () => {
+  render(<ShotSuggester />);
+  submit(" ");
+  const input = screen.getByLabelText("Địa điểm quay");
+  expect(document.activeElement).toBe(input);
+  fireEvent.change(input, { target: { value: "b" } });
+  expect(screen.queryByText("Nhập địa điểm quay")).toBeNull();
+});
+
+test("chỉ đọc một dòng trạng thái ngắn, không đọc cả danh sách", () => {
+  render(<ShotSuggester />);
+  submit("bãi biển");
+  const status = screen.getByRole("status");
+  expect(status.textContent).toBe("Có 5 gợi ý cho bãi biển");
+  expect(status.querySelector("li")).toBeNull();
+});

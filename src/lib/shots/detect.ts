@@ -4,7 +4,7 @@ const KEYWORDS: Record<PlaceType, string[]> = {
   cafe: ["cà phê", "cafe", "café", "coffee"],
   beach: ["biển", "bãi biển", "bờ biển"],
   street: ["đường phố", "phố", "con đường", "ngõ", "hẻm", "vỉa hè"],
-  indoor: ["trong nhà", "ở nhà", "phòng khách", "phòng ngủ", "nhà bếp", "căn hộ", "studio"],
+  indoor: ["trong nhà", "phòng khách", "phòng ngủ", "nhà bếp", "căn hộ", "studio"],
   nature: ["rừng", "núi", "ngọn đồi", "đồi chè", "công viên", "thác", "suối", "bờ hồ", "hồ nước", "vườn"],
 };
 
@@ -16,22 +16,22 @@ const stripMarks = (text: string) =>
 
 export function detectPlaceType(input: string): PlaceType | null {
   const words = tokenize(input);
-  // Chỉ so không dấu khi cả chuỗi được gõ không dấu.
-  const unaccented = words.every((word) => word === stripMarks(word));
-  const fold = (word: string) => (unaccented ? stripMarks(word) : word);
-
   let found: PlaceType | null = null;
   let foundAt = words.length;
 
   for (const [type, keywords] of Object.entries(KEYWORDS) as [PlaceType, string[]][]) {
     for (const keyword of keywords) {
-      const parts = tokenize(keyword).map(fold);
-      const at = words.findIndex(
-        (_, start) =>
-          parts.every((part, offset) => words[start + offset] === part) &&
-          // "thành phố" là tên đơn vị hành chính, không phải đường phố.
-          !(keyword === "phố" && words[start - 1] === fold("thành")),
-      );
+      const parts = tokenize(keyword);
+      const at = words.findIndex((_, start) => {
+        const window = words.slice(start, start + parts.length);
+        // Cụm gõ không dấu thì so không dấu; đã có dấu thì so đúng dấu.
+        const unaccented = window.every((word) => word === stripMarks(word));
+        const matches =
+          window.length === parts.length &&
+          parts.every((part, i) => window[i] === (unaccented ? stripMarks(part) : part));
+        // "thành phố" là tên đơn vị hành chính, không phải đường phố.
+        return matches && !(keyword === "phố" && stripMarks(words[start - 1] ?? "") === "thanh");
+      });
       if (at !== -1 && at < foundAt) {
         found = type;
         foundAt = at;

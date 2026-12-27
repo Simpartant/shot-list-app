@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState, type KeyboardEvent, type RefObject } from "react";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type RefObject } from "react";
+import { loadPlaceIndex, type PlaceIndex } from "@/lib/places/local";
 import { createPlaceSearch, type Place } from "@/lib/places/search";
 import { LABELS } from "@/lib/shots/suggestions";
 
@@ -19,14 +20,24 @@ export function PlaceSearch({ value, onChange, onPick, inputRef, error, sent }: 
   const [searchPlaces] = useState(createPlaceSearch);
   const [found, setFound] = useState<{ query: string; places: Place[]; failed: boolean } | null>(null);
   const [searching, setSearching] = useState(false);
-  const [tooShort, setTooShort] = useState(false);
   const [active, setActive] = useState(-1);
   const [open, setOpen] = useState(false);
   const request = useRef<AbortController>(null);
 
+  const [index, setIndex] = useState<PlaceIndex | null>(null);
+  const [listFailed, setListFailed] = useState(false);
   const wanted = value.trim();
   const current = found?.query === wanted ? found : null;
-  const places = open ? (current?.places ?? []) : [];
+  const local = useMemo(() => (index && wanted !== sent ? index.search(wanted) : []), [index, wanted, sent]);
+  const listed = searching ? [] : (current?.places ?? local);
+  const places = open ? listed : [];
+  const idle = wanted.length >= 3 && wanted !== sent && !searching;
+  const unlisted = idle && !current && !local.length && (index !== null || listFailed);
+  const retryable = idle && current?.failed;
+
+  function loadIndex() {
+    loadPlaceIndex().then(setIndex, () => setListFailed(true));
+  }
 
   useEffect(() => () => request.current?.abort(), []);
 
@@ -41,8 +52,6 @@ export function PlaceSearch({ value, onChange, onPick, inputRef, error, sent }: 
     cancel();
     setActive(-1);
     setFound(null);
-    setTooShort(wanted.length < 3);
-    if (wanted.length < 3) return;
     const controller = new AbortController();
     request.current = controller;
     const timeout = setTimeout(() => controller.abort(), TIMEOUT_MS);
@@ -90,26 +99,29 @@ export function PlaceSearch({ value, onChange, onPick, inputRef, error, sent }: 
 
   return (
     <div className="relative min-w-0 lg:max-w-xl lg:flex-1">
-      <div className="flex gap-2">
+      <div className="flex">
         <input
           ref={inputRef}
           id="location"
           role="combobox"
           aria-expanded={places.length > 0}
           aria-controls="place-options"
-          aria-autocomplete="none"
+          aria-autocomplete="list"
           aria-activedescendant={places[active] ? `place-${active}` : undefined}
           value={value}
           onChange={(event) => {
             cancel();
-            setTooShort(false);
             setActive(-1);
-            setOpen(false);
+            setOpen(true);
+            loadIndex();
             onChange(event.target.value);
           }}
           onKeyDown={handleKeyDown}
           onBlur={() => setOpen(false)}
-          onFocus={() => setOpen(true)}
+          onFocus={() => {
+            setOpen(true);
+            loadIndex();
+          }}
           maxLength={100}
           placeholder="Ví dụ: Chợ Bến Thành"
           autoComplete="off"
@@ -118,14 +130,6 @@ export function PlaceSearch({ value, onChange, onPick, inputRef, error, sent }: 
           aria-describedby={error ? "location-error location-note" : "location-note"}
           className="h-12 min-w-0 flex-1 rounded-lg bg-white px-3 text-base text-ink placeholder:text-muted focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white"
         />
-        <button
-          type="button"
-          onClick={search}
-          disabled={searching}
-          className="h-12 shrink-0 cursor-pointer rounded-lg border border-white/70 px-3 text-sm font-semibold whitespace-nowrap focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-wait disabled:opacity-60"
-        >
-          Tìm địa điểm
-        </button>
       </div>
       <ul
         id="place-options"
@@ -156,16 +160,23 @@ export function PlaceSearch({ value, onChange, onPick, inputRef, error, sent }: 
           {error}
         </p>
       )}
-      {tooShort && (
-        <p role="status" className="mt-2 text-sm">
-          Gõ ít nhất 3 ký tự để tìm địa điểm.
-        </p>
-      )}
       {searching && <p className="mt-2 text-sm">Đang tìm…</p>}
       {current && !current.places.length && wanted !== sent && (
         <p role="status" className="mt-2 text-sm">
           {current.failed ? "Không tìm được địa điểm lúc này." : "Không thấy địa điểm nào."} Bạn vẫn có thể bấm “Gợi ý góc quay”.
         </p>
+      )}
+      {(unlisted || retryable) && (
+        <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
+          {unlisted && <p role="status">Chưa có trong danh sách.</p>}
+          <button
+            type="button"
+            onClick={search}
+            className="min-h-11 cursor-pointer rounded-lg border border-white/70 px-3 font-semibold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white"
+          >
+            Tìm địa điểm
+          </button>
+        </div>
       )}
       <p id="location-note" className="mt-1 text-xs text-white/80">
         Khi bấm Tìm địa điểm, chữ bạn gõ được gửi tới Nominatim. Dữ liệu ©{" "}

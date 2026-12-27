@@ -227,7 +227,7 @@ export function ShotSuggester() {
                               {number(shot)}. {shot.title}
                             </span>
                             <span className="block text-[13px] text-ink/80">
-                              {shot.size} · {shot.angle} · {shot.seconds} giây
+                              {shot.size} · {shot.angle} · <span className="whitespace-nowrap">{shot.seconds} giây</span>
                             </span>
                           </span>
                         </button>

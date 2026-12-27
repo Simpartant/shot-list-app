@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { ShotSuggester } from "./shot-suggester";
 
@@ -258,4 +258,79 @@ test("màn rộng: bấm lại cảnh đang chọn rồi gõ thì focus không b
   box.focus();
   fireEvent.change(box, { target: { value: "bãi biển a" } });
   expect(document.activeElement).toBe(box);
+});
+
+const shoot = () => fireEvent.click(screen.getByRole("button", { name: "Bắt đầu quay" }));
+const dialog = () => screen.getByRole("dialog", { name: "Chế độ quay" });
+const press = (name: string) => fireEvent.click(within(dialog()).getByRole("button", { name }));
+const title = () => within(dialog()).getByRole("heading", { level: 2 }).textContent;
+
+test("chế độ quay: đánh dấu thì sang cảnh kế, bỏ qua thì quay lại sau, đủ thì báo xong", () => {
+  render(<ShotSuggester />);
+  submit("bãi biển");
+  shoot();
+  expect(within(dialog()).getByRole("status").textContent).toBe("Cảnh 1 / 9");
+  press("Đã quay, sang cảnh kế");
+  expect(within(dialog()).getByRole("status").textContent).toBe("Cảnh 2 / 9");
+  const skipped = title();
+  press("Bỏ qua");
+  for (let i = 3; i <= 9; i++) press("Đã quay, sang cảnh kế");
+  expect(title()).toBe(skipped);
+  press("Đã quay, sang cảnh kế");
+  expect(within(dialog()).getByText("Đã quay đủ 9 cảnh")).toBeTruthy();
+});
+
+test("chế độ quay đóng bằng nút và bằng nút quay lại, dấu dùng chung với danh sách", async () => {
+  render(<ShotSuggester />);
+  submit("bãi biển");
+  shoot();
+  press("Đã quay, sang cảnh kế");
+  press("Đóng");
+  await vi.waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  expect(shotBox(1).checked).toBe(true);
+  shoot();
+  window.history.back();
+  await vi.waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+});
+
+test("đổi sang có người quay giúp thì đổi cách quay, bỏ nhãn kê máy và được nhớ", () => {
+  const first = render(<ShotSuggester />);
+  submit("quán cà phê");
+  fireEvent.click(screen.getByRole("button", { name: /^Cảnh 3:/ }));
+  expect(screen.getByText(/bấm quay rồi đi ra và bước vào/)).toBeTruthy();
+  expect(screen.getByText("Cần chỗ kê máy")).toBeTruthy();
+  fireEvent.click(screen.getByRole("radio", { name: "Có người quay giúp" }));
+  expect(screen.getByText(/Người quay đứng trong quán/)).toBeTruthy();
+  expect(screen.queryByText("Cần chỗ kê máy")).toBeNull();
+  first.unmount();
+  render(<ShotSuggester />);
+  submit("quán cà phê");
+  expect((screen.getByRole("radio", { name: "Có người quay giúp" }) as HTMLInputElement).checked).toBe(true);
+});
+
+test("cảnh trước và cảnh sau nói cùng một cách chuyển", () => {
+  render(<ShotSuggester />);
+  submit("quán cà phê");
+  fireEvent.click(screen.getByRole("button", { name: /^Cảnh 3:/ }));
+  expect(screen.getByText(/Sang cảnh 4: Cắt theo hành động/)).toBeTruthy();
+  expect(screen.getByText(/^Cuối cảnh: bắt đầu một động tác/)).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: /^Cảnh 4:/ }));
+  expect(screen.getByText(/^Đầu cảnh: lặp lại đúng động tác/)).toBeTruthy();
+});
+
+test("đóng chế độ quay thì focus về đúng cảnh đang xem", async () => {
+  render(<ShotSuggester />);
+  submit("bãi biển");
+  shoot();
+  press("Bỏ qua");
+  press("Bỏ qua");
+  press("Đóng");
+  await vi.waitFor(() => expect(document.activeElement?.textContent).toMatch(/^3\./));
+});
+
+test("dòng Đang tìm không biến mất khi rời ô nhập, để nút gửi không nhảy", () => {
+  render(<ShotSuggester />);
+  type("bãi biển");
+  fireEvent.blur(input());
+  expect(screen.getByText("Đang tìm…")).toBeTruthy();
 });

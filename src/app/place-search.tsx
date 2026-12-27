@@ -121,7 +121,7 @@ export function PlaceSearch({ value, onChange, onPick, inputRef, error, sent }: 
           {error}
         </p>
       )}
-      {open && wanted.length >= 3 && !current && (
+      {wanted.length >= 3 && !current && wanted !== sent && (
         <p className="mt-2 text-sm">
           Đang tìm…
         </p>

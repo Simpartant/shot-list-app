@@ -249,3 +249,11 @@ Trắng, viền tím 2px, chữ 500. Dùng khi chưa nhận ra loại địa đi
 ## Bố cục
 
 Mỗi cảnh có nút chữ "Bố cục: tên" (tím, 600, gạch chân, cao tối thiểu 44px), dưới là một dòng ghi chú muted. Nút mở tại chỗ một khối trắng viền tím 2px gồm sơ đồ 16:9 rộng 128px (nét và chấm màu mực), định nghĩa và "Cách làm trên điện thoại"; đổi cảnh thì đóng lại. Lưới một phần ba trên hình là hai lớp nét (trắng dưới, mực đậm trên) để thấy được trên mọi nền.
+
+## Chế độ quay
+
+Hộp thoại kín toàn màn hình, nền ground, một cột tối đa 768px: thanh trên (Đóng, "Cảnh n / 9", 9 vạch tiến độ: plum là đã quay, gold là đang xem), vùng cuộn (khung chiếu, tên, thông số, "Cách quay" đứng trước "Quay gì", chuyển cảnh, bố cục, lưới), đáy cố định với một nút gold cao 56px và hai nút chữ "Cảnh trước", "Bỏ qua". Màn thấp hơn 640px thì khung chiếu thu nhỏ. Không chuyển động.
+
+## Người quay và chuyển cảnh
+
+Công tắc "Một mình / Có người quay giúp" là hai radio trên nền plum, mục đang chọn nền trắng. Nhãn "Cần chỗ kê máy" dùng nền gold. Khối "Chuyển cảnh" viền plum 2px: "Đầu cảnh", "Cuối cảnh", rồi dòng muted nêu kiểu chuyển sang cảnh kế.

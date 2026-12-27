@@ -1,5 +1,7 @@
 import type { CompositionId } from "./compositions";
 import { detectPlaceType, type PlaceType } from "./detect";
+import { HELPERS } from "./helpers";
+import type { TransitionId } from "./transitions";
 
 export type Group = "intro" | "wide" | "medium" | "close" | "special";
 
@@ -16,6 +18,8 @@ export type Shot = {
   angle: string;
   composition: string;
   layout: CompositionId;
+  helper?: string;
+  next?: TransitionId;
 };
 
 export type Suggestion = {
@@ -41,11 +45,25 @@ type Row = [title: string, what: string, how: string, seconds: number, size: str
 
 const GROUPS: Group[] = ["intro", "intro", "wide", "wide", "medium", "medium", "close", "close", "special"];
 
+const TRANSITION_PLAN: Record<PlaceType | "general", TransitionId[]> = {
+  cafe: ["cut", "cut", "action", "cut", "cut", "sound", "cut", "match"],
+  beach: ["cut", "sound", "cut", "cut", "cut", "cut", "cut", "cut"],
+  street: ["cut", "cut", "exit", "cut", "cover", "cut", "whip", "cut"],
+  indoor: ["cut", "cut", "exit", "cut", "sound", "cut", "cut", "cut"],
+  nature: ["cut", "cut", "cut", "cut", "cut", "cut", "sound", "whip"],
+  market: ["sound", "cut", "action", "cut", "cut", "cut", "cut", "cut"],
+  temple: ["cut", "cut", "cut", "cut", "cut", "sound", "cut", "cut"],
+  lake: ["cut", "cut", "exit", "cut", "cut", "action", "sound", "cut"],
+  landmark: ["cut", "cut", "cut", "cut", "cut", "cover", "cut", "whip"],
+  general: ["cut", "cut", "action", "cut", "cut", "sound", "cut", "cover"],
+};
+
 const set = (key: PlaceType | "general", story: string, order: number[], rows: Row[]) => ({
   story,
   shots: order.map((n, i): Shot => {
     const [title, what, how, seconds, size, angle, composition, layout] = rows[n - 1];
-    return { id: `${key}-${n}` as ShotId, group: GROUPS[i], title, what, how, seconds, size, angle, composition, layout };
+    const id = `${key}-${n}` as ShotId;
+    return { id, group: GROUPS[i], title, what, how, seconds, size, angle, composition, layout, helper: HELPERS[id], next: TRANSITION_PLAN[key][i] };
   }),
 });
 
@@ -53,13 +71,13 @@ const STORIES: Record<PlaceType | "general", { story: string; shots: Shot[] }> =
   cafe: set("cafe", "Một buổi ngồi quán", [1, 2, 6, 7, 8, 5, 3, 4, 9], [
     ["Mặt tiền quán", "Cửa quán, biển hiệu và vài chiếc bàn phía trước.", "Đứng bên kia lối đi, cầm máy ngang mắt, giữ yên.", 4, "Toàn cảnh", "Ngang tầm mắt", "Cửa quán là chủ thể", "center"],
     ["Toàn không gian quán", "Bàn ghế, quầy pha chế và ánh sáng từ cửa sổ.", "Lùi vào một góc, giơ máy cao hơn đầu, lia chậm từ trái sang phải. Xin phép quán, chọn góc không rõ mặt khách.", 6, "Toàn cảnh", "Góc cao", "Quay từ góc phòng", "layers"],
-    ["Rót thêm cà phê", "Dòng cà phê chảy từ bình xuống ly.", "Kê máy ngang miệng ly, bấm quay rồi tự rót hoặc nhờ nhân viên rót.", 4, "Đặc tả", "Ngang tầm mắt", "Dòng rót trên đường dọc", "thirds"],
+    ["Rót thêm cà phê", "Dòng cà phê chảy từ bình xuống ly.", "Kê máy ngang miệng ly, bấm quay rồi tự rót.", 4, "Đặc tả", "Ngang tầm mắt", "Dòng rót trên đường dọc", "thirds"],
     ["Bàn nhìn từ trên", "Ly cà phê, cuốn sổ và điện thoại trên mặt bàn.", "Một tay giữ máy thẳng xuống bàn, tay kia đưa vào cầm ly.", 4, "Cận cảnh", "Từ trên xuống", "Xếp đồ từ góc này sang góc kia", "diagonal"],
     ["Ngồi bên cửa sổ", "Một người uống cà phê, nhìn ra ngoài.", "Kê máy cách hai bước, ngang mắt người ngồi, bấm quay rồi ngồi vào.", 5, "Trung cảnh", "Ngang tầm mắt", "Người nhìn về phía sáng", "thirds"],
     ["Bước vào quán", "Bạn đẩy cửa bước vào quán.", "Kê máy trong quán nhìn ra cửa, bấm quay rồi đi ra và bước vào.", 5, "Toàn cảnh", "Ngang tầm mắt", "Người trong khung cửa", "frame"],
     ["Chọn chỗ ngồi", "Bạn đi tới bàn và kéo ghế ngồi.", "Kê máy ở góc quán, ngang hông, bấm quay rồi đi vào khung.", 6, "Toàn cảnh", "Góc thấp", "Bàn lệch một bên", "thirds"],
     ["Gọi món ở quầy", "Bạn và người pha chế trao đổi qua quầy.", "Xin phép quán, kê máy đầu quầy, ngang ngực.", 5, "Trung cảnh", "Ngang tầm mắt", "Hai người hai bên quầy", "center"],
-    ["Nhìn từ đáy ly", "Gương mặt bạn nhìn vào ly cà phê đã cạn.", "Đặt máy ngửa trên bàn, cuộn giấy thành ống tròn quanh ống kính rồi cúi nhìn vào.", 3, "Cận cảnh", "Góc thấp", "Miệng ly là khung tròn", "frame"],
+    ["Nhìn từ đáy ly", "Gương mặt bạn nhìn vào ly cà phê đã cạn.", "Bấm quay, đặt máy ngửa trên bàn, cuộn giấy thành ống tròn quanh ống kính rồi cúi nhìn vào.", 3, "Cận cảnh", "Góc thấp", "Miệng ly là khung tròn", "frame"],
   ]),
   beach: set("beach", "Một buổi ra biển", [1, 2, 6, 7, 5, 8, 3, 4, 9], [
     ["Đường chân trời", "Trời rộng, biển và một đường chân trời thẳng.", "Giữ máy ngang mắt, chỉnh để đường chân trời nằm ở một phần ba dưới.", 5, "Toàn cảnh", "Ngang tầm mắt", "Chân trời ở đường dưới", "thirds"],
@@ -77,7 +95,7 @@ const STORIES: Record<PlaceType | "general", { story: string; shots: Shot[] }> =
     ["Phố nhìn từ ban công", "Mái nhà, mặt đường và xe chạy bên dưới.", "Lên tầng hai, chúc máy xuống, giữ yên cho xe chạy qua. Cầm hai tay, không đưa máy ra ngoài lan can.", 6, "Toàn cảnh", "Góc cao", "Theo vạch đường", "diagonal"],
     ["Biển hiệu và ngọn đèn", "Biển hiệu cũ và đèn đường in trên nền trời.", "Đứng ngay dưới, ngước máy lên, zoom vừa đủ.", 3, "Cận cảnh", "Góc thấp", "Biển lệch một bên", "thirds"],
     ["Gạch vỉa hè", "Hoa văn gạch và một bước chân đi ngang.", "Giơ máy thẳng xuống, rồi tự bước một chân qua khung.", 3, "Đặc tả", "Từ trên xuống", "Ô gạch lặp đều", "fill"],
-    ["Đi giữa phố đông", "Lưng và vai người đi trước, phố phía trước.", "Đi sau bạn đi cùng một bước, máy ngang vai. Đi một mình thì cầm máy sau vai mình.", 6, "Trung cảnh", "Qua vai", "Vai ở gần máy", "layers"],
+    ["Đi giữa phố đông", "Lưng và vai người đi trước, phố phía trước.", "Cầm máy sau vai mình, đi chậm.", 6, "Trung cảnh", "Qua vai", "Vai ở gần máy", "layers"],
     ["Dạo trên vỉa hè", "Bạn đi ngang qua các cửa hiệu.", "Kê máy sát tường, bấm quay rồi đi ngang khung.", 6, "Toàn cảnh", "Ngang tầm mắt", "Trống phía người đi tới", "space"],
     ["Đợi qua đường", "Bạn đứng ở mép vỉa hè chờ xe qua.", "Kê máy phía sau trên vỉa hè, không đứng dưới lòng đường.", 5, "Toàn cảnh", "Góc thấp", "Theo vạch qua đường", "leading"],
     ["Mua ly nước ven đường", "Bạn nhận ly nước từ xe đẩy.", "Xin phép người bán, kê máy bên cạnh xe, ngang ngực.", 5, "Trung cảnh", "Ngang tầm mắt", "Xe đẩy ở gần", "layers"],
@@ -99,32 +117,32 @@ const STORIES: Record<PlaceType | "general", { story: string; shots: Shot[] }> =
     ["Lối mòn dẫn vào", "Lối đi nhỏ luồn giữa hai hàng cây.", "Đứng giữa lối, máy ngang mắt, bước chậm tới.", 6, "Toàn cảnh", "Ngang tầm mắt", "Theo lối mòn", "leading"],
     ["Giọt nước trên lá", "Một giọt nước đọng trên lá xanh.", "Ghé thật gần, chạm màn hình để lấy nét, nín thở khi quay.", 3, "Đặc tả", "Góc cao", "Giọt nước lệch một bên", "thirds"],
     ["Ngước qua tán cây", "Tán lá vây quanh một khoảng trời.", "Đứng dưới gốc, ngửa máy lên, xoay chậm.", 5, "Trung cảnh", "Góc thấp", "Lá viền quanh khoảng trời", "frame"],
-    ["Người nhỏ giữa núi", "Một người đứng nhỏ trước dãy núi lớn.", "Kê máy thấp, bấm quay, đi ra xa rồi đứng yên.", 5, "Toàn cảnh", "Góc thấp", "Người ở đường lưới dưới", "thirds"],
+    ["Người nhỏ giữa núi", "Một người đứng nhỏ trước dãy núi lớn.", "Kê máy thấp, bấm quay, đi ra xa trên chỗ đất bằng rồi đứng yên. Không ra sát mép vực.", 5, "Toàn cảnh", "Góc thấp", "Người ở đường lưới dưới", "thirds"],
     ["Đi trên lối mòn", "Bạn đeo balô đi vào rừng.", "Kê máy bên đường, bấm quay rồi đi ngang qua và xa dần.", 7, "Toàn cảnh", "Ngang tầm mắt", "Người đi xa dần", "leading"],
     ["Nghỉ bên đường", "Bạn ngồi nghỉ, uống nước.", "Kê máy trên đá hoặc balô, ngang mắt khi ngồi.", 5, "Trung cảnh", "Ngang tầm mắt", "Người lệch một bên", "thirds"],
     ["Đưa tay chạm lá", "Bạn vừa đi vừa chạm vào lá cây.", "Cầm máy sau vai mình, đi chậm.", 4, "Trung cảnh", "Qua vai", "Tay dẫn vào khung", "layers"],
     ["Buộc dây giày", "Hai tay thắt lại dây giày.", "Ngồi xuống, kê máy sát đất cách một gang tay.", 4, "Cận cảnh", "Góc thấp", "Giày chiếm phần lớn hình", "fill"],
   ]),
   market: set("market", "Một buổi đi chợ", [2, 1, 6, 7, 8, 5, 3, 4, 9], [
-    ["Đi xuyên lối chợ", "Hai dãy sạp chạy sâu vào trong, người mua đi ở giữa.", "Đứng giữa lối, máy ngang ngực, bước chậm tới trước.", 6, "Toàn cảnh", "Ngang tầm mắt", "Hai dãy sạp dẫn vào giữa", "leading"],
+    ["Đi xuyên lối chợ", "Hai dãy sạp chạy sâu vào trong, người mua đi ở giữa.", "Chọn lúc vắng, đi chậm sát một bên lối, máy ngang ngực, nhường người mua bán.", 6, "Toàn cảnh", "Ngang tầm mắt", "Hai dãy sạp dẫn vào giữa", "leading"],
     ["Toàn chợ từ trên cao", "Mái che nhiều màu san sát nhau.", "Lên lầu hoặc cầu thang, chúc máy xuống, lia chậm. Cầm hai tay, không đưa máy ra ngoài lan can.", 5, "Toàn cảnh", "Góc cao", "Mái che lặp lại", "fill"],
     ["Rổ cà chua đầy màu", "Một rổ hàng lấp kín khung, màu càng tươi càng tốt.", "Giơ máy thẳng xuống rổ, giữ yên rồi xoay máy thật chậm. Xin phép người bán trước.", 3, "Cận cảnh", "Từ trên xuống", "Rổ tràn ra mép hình", "fill"],
     ["Khoảnh khắc trả tiền", "Hai bàn tay và tờ tiền, không cần thấy mặt.", "Xin phép người bán, một tay cầm máy, bấm quay rồi tay kia đưa tiền.", 3, "Đặc tả", "Góc cao", "Hai tay gặp nhau ở giữa", "center"],
     ["Người bán bên sạp", "Người bán đứng sau sạp hàng của mình.", "Xin phép trước, đứng đối diện, máy ngang mắt họ.", 5, "Trung cảnh", "Ngang tầm mắt", "Sạp ở gần máy", "layers"],
-    ["Dạo giữa các sạp", "Bạn xách giỏ đi ngang dãy sạp.", "Xin phép ban quản lý nếu cần, đứng nép một bên, chọn lúc vắng, không quay cận mặt người lạ.", 6, "Toàn cảnh", "Ngang tầm mắt", "Sạp làm lớp sau", "layers"],
+    ["Dạo giữa các sạp", "Bạn xách giỏ đi ngang dãy sạp.", "Xin phép ban quản lý nếu cần, chọn lúc vắng, kê máy gọn một bên và chừa lối đi, bấm quay rồi đi ngang khung. Không quay cận mặt người lạ.", 6, "Toàn cảnh", "Ngang tầm mắt", "Sạp làm lớp sau", "layers"],
     ["Dừng lại trước sạp", "Bạn đứng ngắm hàng, người bán đứng đối diện.", "Xin phép người bán, kê máy gọn bên sạp, bấm quay rồi bước vào. Giữ lối đi thoáng.", 5, "Toàn cảnh", "Ngang tầm mắt", "Hai người hai bên sạp", "center"],
     ["Chọn rau quả", "Bạn cầm quả lên xem.", "Cầm máy sau vai mình, tay kia chọn hàng.", 5, "Trung cảnh", "Qua vai", "Tay và hàng ở giữa", "layers"],
-    ["Nhìn từ trong rổ", "Mặt bạn cúi xuống giữa vòng rau quả.", "Xếp rau quả bạn đã mua vào rổ, đặt máy ngửa trên khăn ở giữa, cúi nhìn vào.", 3, "Cận cảnh", "Góc thấp", "Rau quả viền quanh mặt", "frame"],
+    ["Nhìn từ trong rổ", "Mặt bạn cúi xuống giữa vòng rau quả.", "Xếp rau quả bạn đã mua vào rổ, bấm quay, đặt máy ngửa trên khăn ở giữa rồi cúi nhìn vào.", 3, "Cận cảnh", "Góc thấp", "Rau quả viền quanh mặt", "frame"],
   ]),
   temple: set("temple", "Một lần viếng", [1, 2, 6, 5, 7, 8, 3, 4, 9], [
-    ["Cổng vào", "Cổng và mái đối xứng.", "Đứng chính giữa, máy thấp ngang hông, ngước nhẹ.", 5, "Toàn cảnh", "Góc thấp", "Cổng ở trục giữa", "center"],
+    ["Cổng vào", "Cổng và mái đối xứng.", "Nơi được phép quay, chờ lối vắng rồi đứng chính giữa, máy thấp ngang hông, ngước nhẹ. Quay xong tránh sang bên.", 5, "Toàn cảnh", "Góc thấp", "Cổng ở trục giữa", "center"],
     ["Sân và mái", "Sân gạch, mái và lư hương.", "Đứng ở bậc cao, chúc máy xuống, lia chậm.", 6, "Toàn cảnh", "Góc cao", "Mái ở một phần ba trên", "thirds"],
     ["Khói hương hoặc ánh nến", "Khói hương hoặc ngọn nến trên nền tối.", "Đứng cách lửa một cánh tay rồi zoom vào, không đưa máy phía trên ngọn lửa.", 5, "Cận cảnh", "Ngang tầm mắt", "Khói đi lên khoảng tối", "space"],
     ["Hoa văn chạm khắc", "Một mảng chạm trên cửa hoặc cột.", "Đứng thẳng trước hoa văn, zoom vào, lia chậm dọc theo.", 4, "Đặc tả", "Ngang tầm mắt", "Hoa văn phủ kín hình", "fill"],
     ["Đứng trước hiên", "Một người đứng yên, nhỏ trước mái hiên.", "Nơi được phép quay, kê máy phía xa rồi tự đứng trước hiên, tránh người đang lễ.", 5, "Toàn cảnh", "Ngang tầm mắt", "Người nhỏ ngay giữa hiên", "center"],
     ["Bước qua cổng", "Bạn đi chậm qua cổng vào sân.", "Nơi được phép quay, kê máy trong sân, bấm quay rồi bước vào.", 6, "Toàn cảnh", "Ngang tầm mắt", "Người trong khung cổng", "frame"],
     ["Thắp nén hương", "Bạn đứng châm hương hoặc thắp nến.", "Kê máy bên hông, ngang ngực, không chắn lối người khác.", 5, "Trung cảnh", "Ngang tầm mắt", "Người lệch một bên", "thirds"],
-    ["Chắp tay", "Bạn chắp tay, cúi đầu.", "Đặt máy sau vai hoặc bên cạnh, chỉ quay chính mình, giữ yên lặng.", 5, "Trung cảnh", "Qua vai", "Vai ở gần máy", "layers"],
+    ["Chắp tay", "Bạn chắp tay, cúi đầu.", "Nơi được phép quay, kê máy phía sau hoặc bên cạnh, cao ngang vai, bấm quay rồi mới chắp tay. Chỉ quay chính mình, giữ yên lặng.", 5, "Trung cảnh", "Qua vai", "Vai ở gần máy", "layers"],
     ["Mái in trong nước", "Mái và trời phản chiếu trong chậu hoặc ao.", "Hạ máy sát mặt nước, giữ chắc tay.", 4, "Cận cảnh", "Góc thấp", "Bóng mái ở giữa", "center"],
   ]),
   lake: set("lake", "Một buổi ven hồ", [1, 2, 6, 7, 5, 8, 3, 4, 9], [
@@ -154,7 +172,7 @@ const STORIES: Record<PlaceType | "general", { story: string; shots: Shot[] }> =
     ["Bao quát từ trên", "Lối đi và hình khối nhìn từ trên xuống.", "Tìm chỗ cao, chúc máy xuống, lia chậm.", 6, "Toàn cảnh", "Góc cao", "Đi theo con đường", "leading"],
     ["Chi tiết đặc trưng", "Một vật mà nhìn là biết đang ở đâu.", "Ghé sát vật đó, chạm lấy nét, giữ yên.", 3, "Đặc tả", "Ngang tầm mắt", "Vật ở giữa, nền mờ", "center"],
     ["Bề mặt và chất liệu", "Hoa văn hoặc bề mặt riêng của nơi này.", "Giơ máy thẳng xuống, lia chậm.", 3, "Cận cảnh", "Từ trên xuống", "Hoa văn phủ kín hình", "fill"],
-    ["Theo sau nhân vật", "Lưng nhân vật đi vào không gian.", "Đi sau bạn đi cùng một bước, máy ngang vai. Đi một mình thì cầm máy sau vai mình.", 6, "Trung cảnh", "Qua vai", "Vai ở gần máy", "layers"],
+    ["Theo sau nhân vật", "Lưng nhân vật đi vào không gian.", "Cầm máy sau vai mình, đi chậm.", 6, "Trung cảnh", "Qua vai", "Vai ở gần máy", "layers"],
     ["Đi vào không gian", "Bạn bước vào và nhìn quanh.", "Kê máy phía trong, bấm quay rồi bước vào.", 6, "Toàn cảnh", "Ngang tầm mắt", "Người đi xa dần", "leading"],
     ["Dừng lại giữa khung", "Bạn đứng giữa nơi này, xoay một vòng chậm.", "Kê máy xa, ngang hông.", 5, "Toàn cảnh", "Góc thấp", "Người ở giữa", "center"],
     ["Làm quen với nơi này", "Bạn cầm, xem hoặc thử một thứ ở đây.", "Kê máy bên hông, ngang ngực.", 5, "Trung cảnh", "Ngang tầm mắt", "Người lệch một bên", "thirds"],

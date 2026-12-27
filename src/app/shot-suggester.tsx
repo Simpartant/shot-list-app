@@ -1,16 +1,19 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import type { Place } from "@/lib/places/search";
 import type { PlaceType } from "@/lib/shots/detect";
 import { LABELS, suggestShots, type Shot, type ShotId, type Suggestion } from "@/lib/shots/suggestions";
+import { needsStand, type Crew } from "@/lib/shots/shooting";
 import { defaultShot, visibleShots, type Filter } from "@/lib/shots/view";
 import { ThirdsGrid } from "./composition-guide";
 import { PlaceSearch } from "./place-search";
 import { ReferencePhotos } from "./reference-photos";
 import { ShotDetail } from "./shot-detail";
+import { ShootMode } from "./shoot-mode";
 import { ShotFrame } from "./shot-frame";
 import { StoryStrip } from "./story-strip";
+import { useCrew } from "./use-crew";
 import { readType, saveType, useDoneShots } from "./use-done-shots";
 
 type Result = Suggestion & { location: string; photoQuery: string | null; picked: boolean };
@@ -30,6 +33,12 @@ export function ShotSuggester() {
   const [filter, setFilter] = useState<Filter>("all");
   const [selectedId, setSelectedId] = useState<ShotId | null>(null);
   const [grid, setGrid] = useState(false);
+  const [shooting, setShooting] = useState(false);
+  const [returned, setReturned] = useState(0);
+  const opened = useRef(false);
+  const closing = useRef(false);
+  const listRef = useRef<HTMLOListElement>(null);
+  const [crew, setCrew] = useCrew();
   const { done, toggle } = useDoneShots(result?.location ?? "");
   const wide = useSyncExternalStore(watchWide, isWide, () => false);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -46,6 +55,50 @@ export function ShotSuggester() {
     rows.current.get(jump.id)?.scrollIntoView?.({ block: isWide() ? "nearest" : "start" });
     if (jump.focus) headingRef.current?.focus();
   }, [jump]);
+
+  useEffect(() => {
+    const closed = () => {
+      if (!opened.current) return;
+      opened.current = false;
+      setShooting(false);
+      setReturned((count) => count + 1);
+    };
+    window.addEventListener("popstate", closed);
+    return () => window.removeEventListener("popstate", closed);
+  }, []);
+
+  useEffect(() => {
+    if (!returned) return;
+    const frame = requestAnimationFrame(() => {
+      const button = listRef.current?.querySelector<HTMLButtonElement>('button[aria-current="true"]');
+      button?.closest("li")?.scrollIntoView?.({ block: isWide() ? "nearest" : "start" });
+      button?.focus({ preventScroll: true });
+      window.history.scrollRestoration = "auto";
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [returned]);
+
+  function startShooting() {
+    if (!result) return;
+    setFilter("all");
+    setSelectedId(defaultShot(result.shots, done));
+    window.history.scrollRestoration = "manual";
+    window.history.pushState({ ...window.history.state, shooting: true }, "");
+    opened.current = true;
+    closing.current = false;
+    setShooting(true);
+  }
+
+  function stopShooting() {
+    if (closing.current || !opened.current) return;
+    closing.current = true;
+    if (window.history.state?.shooting) window.history.back();
+    else {
+      opened.current = false;
+      setShooting(false);
+      setReturned((count) => count + 1);
+    }
+  }
 
   function reset(next: Result) {
     setFilter("all");
@@ -103,7 +156,9 @@ export function ShotSuggester() {
   const detail = selected && (
     <ShotDetail
       key={`${result!.location}-${selected.id}`}
+      shots={result!.shots}
       shot={selected}
+      crew={crew}
       number={number(selected)}
       done={done.has(selected.id)}
       grid={grid}
@@ -170,6 +225,29 @@ export function ShotSuggester() {
                   {result.shots.reduce((sum, shot) => sum + shot.seconds, 0)} giây
                 </p>
               </div>
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={startShooting}
+                  className="h-11 cursor-pointer rounded-lg bg-white px-5 font-semibold text-plum focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-gold"
+                >
+                  Bắt đầu quay
+                </button>
+                <fieldset className="flex rounded-lg border border-white/50 p-0.5">
+                  <legend className="sr-only">Người quay</legend>
+                  {(["solo", "duo"] as Crew[]).map((value) => (
+                    <label key={value} className="flex min-h-9 cursor-pointer items-center rounded-md px-3 text-sm has-checked:bg-white has-checked:font-semibold has-checked:text-ink has-focus-visible:outline-3 has-focus-visible:outline-gold">
+                      <input type="radio" name="crew" checked={crew === value} onChange={() => setCrew(value)} className="sr-only" />
+                      {value === "solo" ? "Một mình" : "Có người quay giúp"}
+                    </label>
+                  ))}
+                </fieldset>
+              </div>
+              {crew === "solo" && (
+                <p className="mt-2 text-sm text-white/80">
+                  {result.shots.filter((shot) => needsStand(shot, crew)).length} cảnh cần chỗ kê máy. Ở nơi đông người, đừng để máy xa tầm mắt.
+                </p>
+              )}
               <StoryStrip shots={result.shots} done={done} selected={selectedId} filter={filter} onSelect={(shot) => select(shot, false)} onFilter={changeFilter} />
             </>
           )}
@@ -191,7 +269,7 @@ export function ShotSuggester() {
               Dữ liệu mẫu, chưa phải gợi ý riêng cho địa điểm này. Hình vẽ minh họa, không phải ảnh của địa điểm. Quay và dựng theo số cảnh. Dấu “Đã quay” được lưu trên máy này.
             </p>
             <div className="mt-4 lg:grid lg:grid-cols-[420px_minmax(0,1fr)] lg:items-start lg:gap-8">
-              <ol aria-label="Danh sách cảnh" className="flex flex-col gap-2">
+              <ol ref={listRef} aria-label="Danh sách cảnh" className="flex flex-col gap-2">
                 {shots.map((shot) => {
                   const current = shot === selected;
                   return (
@@ -220,6 +298,7 @@ export function ShotSuggester() {
                             </span>
                             <span className="block text-[13px] text-ink/80">
                               {shot.size} · {shot.angle} · <span className="whitespace-nowrap">{shot.seconds} giây</span>
+                              {crew === "solo" && needsStand(shot, crew) && <span className="whitespace-nowrap"> · Cần chỗ kê máy</span>}
                             </span>
                           </span>
                         </button>
@@ -238,6 +317,19 @@ export function ShotSuggester() {
               {wide && <div key={selected?.id} className="sticky top-4 max-h-[calc(100dvh-2rem)] overflow-y-auto p-1">{detail}</div>}
             </div>
             {result.photoQuery && <ReferencePhotos query={result.photoQuery} />}
+            {shooting && selected && (
+              <ShootMode
+                shots={result.shots}
+                currentId={selected.id}
+                done={done}
+                crew={crew}
+                grid={grid}
+                onGrid={() => setGrid(!grid)}
+                onShow={setSelectedId}
+                onMark={toggle}
+                onClose={stopShooting}
+              />
+            )}
           </section>
         ) : (
           <p className="text-muted">Tìm nơi bạn sắp quay để nhận câu chuyện 9 shot, ví dụ “Chợ Bến Thành” hoặc “bãi biển”.</p>

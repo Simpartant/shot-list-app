@@ -8,6 +8,7 @@ import { PlaceSearch } from "./place-search";
 import { ReferencePhotos } from "./reference-photos";
 import { readType, saveType, useDoneShots } from "./use-done-shots";
 import { ShotFrame } from "./shot-frame";
+import { CompositionNote, ThirdsGrid } from "./composition-guide";
 
 type Result = Suggestion & { location: string; photoQuery: string | null };
 
@@ -21,6 +22,7 @@ export function ShotSuggester() {
   const [result, setResult] = useState<Result | null>(null);
 
   const [filter, setFilter] = useState<Group | "all">("all");
+  const [grid, setGrid] = useState(false);
   const { done, toggle } = useDoneShots(result?.location ?? "");
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -135,11 +137,15 @@ export function ShotSuggester() {
                 </button>
               ))}
             </div>
+            <button type="button" aria-pressed={grid} onClick={() => setGrid(!grid)} className={`${chip} mt-3`}>
+              Hiện lưới một phần ba
+            </button>
             <ol className="mt-5 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
               {shots.map((shot) => (
                 <li key={shot.id}>
                   <div className="relative overflow-hidden rounded-md border-2 border-pencil">
                     <ShotFrame id={shot.id} />
+                    {grid && <ThirdsGrid />}
                     {/* Số cảnh giữ theo thứ tự quay, kể cả khi đang lọc. */}
                     <span className={`${badge} left-2`}>Cảnh {result.shots.indexOf(shot) + 1}</span>
                     <span className={`${badge} right-2`}>{shot.seconds} giây</span>
@@ -152,8 +158,9 @@ export function ShotSuggester() {
                     <dd>{shot.how}</dd>
                   </dl>
                   <p className="mt-2 text-sm text-muted">
-                    {shot.size} · {shot.angle} · {shot.composition}
+                    {shot.size} · {shot.angle}
                   </p>
+                  <CompositionNote id={shot.layout} note={shot.composition} />
                   <label className="mt-3 flex min-h-11 cursor-pointer items-center gap-3 rounded-md border-2 border-pencil px-3 font-semibold has-checked:border-ink has-checked:bg-ink has-checked:text-white">
                     <input type="checkbox" checked={done.has(shot.id)} onChange={() => toggle(shot.id)} className="size-5 accent-pencil" />
                     Đã quay<span className="sr-only"> cảnh {result.shots.indexOf(shot) + 1}</span>

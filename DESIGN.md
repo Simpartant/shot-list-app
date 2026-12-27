@@ -139,3 +139,7 @@ Khung, tên cảnh, "Quay gì", "Cách quay", rồi một dòng nhỏ cỡ cản
 - **Don't** dùng lưới thẻ có icon.
 - **Don't** đổ bóng để tạo chiều sâu.
 - **Don't** để khung hình là nguồn thông tin duy nhất.
+
+## Bố cục
+
+Mỗi cảnh có nút chữ "Bố cục: tên" (pencil, gạch chân, cao tối thiểu 44px), mở tại chỗ khối nền wash gồm sơ đồ 96×54, định nghĩa và cách làm. Lưới một phần ba là hai lớp nét (trắng dưới, mực trên) để thấy được trên mọi nền.

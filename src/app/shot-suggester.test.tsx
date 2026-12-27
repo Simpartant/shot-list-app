@@ -176,3 +176,26 @@ test("không ghi đè dấu được đánh ở tab khác", () => {
   fireEvent.click(shotBox(2));
   expect(JSON.parse(localStorage.getItem("shot-done:bãi biển")!)).toHaveLength(3);
 });
+
+test("bấm tên bố cục thì mở giải thích, bấm lại thì đóng", () => {
+  render(<ShotSuggester />);
+  submit("bãi biển");
+  const button = screen.getAllByRole("button", { name: /^Bố cục:/ })[0];
+  expect(button.getAttribute("aria-expanded")).toBe("false");
+  fireEvent.click(button);
+  expect(button.getAttribute("aria-expanded")).toBe("true");
+  expect(screen.getByText("Cách làm trên điện thoại")).toBeTruthy();
+  fireEvent.click(button);
+  expect(screen.queryByText("Cách làm trên điện thoại")).toBeNull();
+});
+
+test("công tắc lưới phủ mọi hình rồi gỡ đi", () => {
+  render(<ShotSuggester />);
+  submit("bãi biển");
+  const toggle = screen.getByRole("button", { name: "Hiện lưới một phần ba" });
+  expect(screen.queryAllByTestId("thirds-grid")).toHaveLength(0);
+  fireEvent.click(toggle);
+  expect(screen.getAllByTestId("thirds-grid")).toHaveLength(9);
+  fireEvent.click(toggle);
+  expect(screen.queryAllByTestId("thirds-grid")).toHaveLength(0);
+});

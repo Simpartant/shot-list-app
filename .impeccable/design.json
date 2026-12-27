@@ -1,0 +1,210 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-27T07:19:49.162269+00:00",
+  "title": "Design System: Gợi ý góc quay",
+  "extensions": {
+    "colorMeta": {
+      "pencil": {
+        "role": "primary",
+        "displayName": "Xanh bút chì",
+        "canonical": "#1b4fb8",
+        "tonalRamp": [
+          "oklch(15% 0.085 262)",
+          "oklch(26% 0.170 262)",
+          "oklch(37% 0.170 262)",
+          "oklch(48% 0.170 262)",
+          "oklch(60% 0.170 262)",
+          "oklch(72% 0.170 262)",
+          "oklch(84% 0.170 262)",
+          "oklch(95% 0.085 262)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Mực",
+        "canonical": "#10213f",
+        "tonalRamp": [
+          "oklch(15% 0.030 262)",
+          "oklch(26% 0.060 262)",
+          "oklch(37% 0.060 262)",
+          "oklch(48% 0.060 262)",
+          "oklch(60% 0.060 262)",
+          "oklch(72% 0.060 262)",
+          "oklch(84% 0.060 262)",
+          "oklch(95% 0.030 262)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Mực nhạt",
+        "canonical": "#4a5a78",
+        "tonalRamp": [
+          "oklch(15% 0.025 262)",
+          "oklch(26% 0.050 262)",
+          "oklch(37% 0.050 262)",
+          "oklch(48% 0.050 262)",
+          "oklch(60% 0.050 262)",
+          "oklch(72% 0.050 262)",
+          "oklch(84% 0.050 262)",
+          "oklch(95% 0.025 262)"
+        ]
+      },
+      "wash": {
+        "role": "neutral",
+        "displayName": "Nền wash",
+        "canonical": "#eaf1fd",
+        "tonalRamp": [
+          "oklch(15% 0.010 262)",
+          "oklch(26% 0.020 262)",
+          "oklch(37% 0.020 262)",
+          "oklch(48% 0.020 262)",
+          "oklch(60% 0.020 262)",
+          "oklch(72% 0.020 262)",
+          "oklch(84% 0.020 262)",
+          "oklch(95% 0.010 262)"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Giấy",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "oklch(15% 0.000 262)",
+          "oklch(26% 0.000 262)",
+          "oklch(37% 0.000 262)",
+          "oklch(48% 0.000 262)",
+          "oklch(60% 0.000 262)",
+          "oklch(72% 0.000 262)",
+          "oklch(84% 0.000 262)",
+          "oklch(95% 0.000 262)"
+        ]
+      },
+      "danger": {
+        "role": "tertiary",
+        "displayName": "Đỏ lỗi",
+        "canonical": "#a61b1b",
+        "tonalRamp": [
+          "oklch(15% 0.085 27)",
+          "oklch(26% 0.170 27)",
+          "oklch(37% 0.170 27)",
+          "oklch(48% 0.170 27)",
+          "oklch(60% 0.170 27)",
+          "oklch(72% 0.170 27)",
+          "oklch(84% 0.170 27)",
+          "oklch(95% 0.085 27)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Tiêu đề trang."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Tên địa điểm."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Nội dung và ô nhập."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Nhãn và thông số."
+      }
+    },
+    "shadows": [],
+    "motion": [],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Nút chính",
+      "kind": "button",
+      "description": "Gửi form gợi ý.",
+      "html": "<button class=\"ds-btn\">Gợi ý góc quay</button>",
+      "css": ".ds-btn{font-family:'Be Vietnam Pro',system-ui,sans-serif;height:48px;padding:0 20px;border:0;border-radius:6px;background:#10213f;color:#fff;font-weight:600}.ds-btn:hover{background:#000}.ds-btn:focus-visible{outline:3px solid #fff;outline-offset:2px}",
+      "refersTo": "button-primary"
+    },
+    {
+      "name": "Ô nhập",
+      "kind": "input",
+      "description": "Địa điểm quay, trên dải xanh.",
+      "html": "<input class=\"ds-input\" placeholder=\"Ví dụ: quán cà phê ở Đà Lạt\">",
+      "css": ".ds-input{font-family:'Be Vietnam Pro',system-ui,sans-serif;height:48px;width:100%;padding:0 12px;border:0;border-radius:6px;background:#fff;color:#10213f;font-size:1rem}.ds-input::placeholder{color:#4a5a78}.ds-input:focus-visible{outline:3px solid #fff;outline-offset:2px}",
+      "refersTo": "input"
+    },
+    {
+      "name": "Dải đầu trang",
+      "kind": "custom",
+      "description": "Chứa tiêu đề và form.",
+      "html": "<div class=\"ds-band\">Gợi ý góc quay</div>",
+      "css": ".ds-band{font-family:'Be Vietnam Pro',system-ui,sans-serif;background:#1b4fb8;color:#fff;padding:32px 16px 24px;font-size:1.5rem;font-weight:700}",
+      "refersTo": "header-band"
+    },
+    {
+      "name": "Thông báo",
+      "kind": "card",
+      "description": "Báo gợi ý chung.",
+      "html": "<p class=\"ds-notice\">Chưa nhận ra loại địa điểm, đây là gợi ý chung.</p>",
+      "css": ".ds-notice{font-family:'Be Vietnam Pro',system-ui,sans-serif;background:#eaf1fd;color:#10213f;border:2px solid #1b4fb8;border-radius:6px;padding:8px 12px;font-weight:500}",
+      "refersTo": "notice"
+    },
+    {
+      "name": "Khung hình",
+      "kind": "custom",
+      "description": "Sơ đồ cỡ cảnh và góc máy.",
+      "html": "<svg class=\"ds-frame\" viewBox=\"0 0 160 90\" aria-hidden=\"true\"><path d=\"M53.3 0V90M106.7 0V90M0 30H160M0 60H160\" stroke=\"currentColor\" stroke-opacity=\".25\" fill=\"none\"/><path d=\"M0 34H160\" stroke=\"currentColor\" stroke-width=\"1.5\"/><circle cx=\"53.3\" cy=\"34\" r=\"11\" fill=\"currentColor\"/><path d=\"M33.5 90V62.6a19.8 16.5 0 0 1 39.6 0V90z\" fill=\"currentColor\"/></svg>",
+      "css": ".ds-frame{display:block;width:100%;aspect-ratio:16/9;background:#eaf1fd;color:#1b4fb8;border:2px solid #1b4fb8;border-radius:4px}",
+      "refersTo": "shot-frame"
+    },
+    {
+      "name": "Mục cảnh",
+      "kind": "custom",
+      "description": "Khung trước, thông số sau.",
+      "html": "<div class=\"ds-shot\"><svg class=\"ds-frame\" viewBox=\"0 0 160 90\" aria-hidden=\"true\"><path d=\"M53.3 0V90M106.7 0V90M0 30H160M0 60H160\" stroke=\"currentColor\" stroke-opacity=\".25\" fill=\"none\"/><path d=\"M0 34H160\" stroke=\"currentColor\" stroke-width=\"1.5\"/><circle cx=\"53.3\" cy=\"34\" r=\"11\" fill=\"currentColor\"/><path d=\"M33.5 90V62.6a19.8 16.5 0 0 1 39.6 0V90z\" fill=\"currentColor\"/></svg><h3>Trung cảnh nhân vật</h3><dl><dt>Cỡ cảnh</dt><dd>Trung cảnh</dd><dt>Góc máy</dt><dd>Ngang tầm mắt</dd></dl></div>",
+      "css": ".ds-shot{font-family:'Be Vietnam Pro',system-ui,sans-serif;color:#10213f}.ds-frame{display:block;width:100%;aspect-ratio:16/9;background:#eaf1fd;color:#1b4fb8;border:2px solid #1b4fb8;border-radius:4px}.ds-shot h3{margin:12px 0 4px;font-size:1rem;font-weight:700}.ds-shot dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-size:.875rem}.ds-shot dt{color:#4a5a78}.ds-shot dd{margin:0;font-weight:500}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Sổ storyboard",
+    "overview": "Kết quả đọc như một trang storyboard: nhìn khung hình trước, đọc chữ sau. Giấy trắng, xanh bút chì cho dải đầu trang và đường khung, mực xanh đậm cho chữ. Giao diện phục vụ thao tác trên điện thoại, bằng tiếng Việt. Từ chối lưới thẻ có icon.",
+    "keyCharacteristics": [
+      "Khung sơ đồ 16:9 có lưới một phần ba, vẽ theo cỡ cảnh và góc máy.",
+      "Phẳng, không đổ bóng.",
+      "Một họ chữ, chỉ chế độ sáng."
+    ],
+    "rules": [
+      {
+        "name": "The Pencil Draws Rule",
+        "body": "Xanh bút chì dùng để vẽ khung và phủ đầu trang; hành động bấm dùng mực.",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "**Do** đặt khung hình trước chữ cho mỗi cảnh.",
+      "**Do** hiện sẵn cỡ cảnh, góc máy, không giấu sau thao tác bấm.",
+      "**Do** ghi rõ \"Dữ liệu mẫu\" và thông báo khi là gợi ý chung.",
+      "**Do** viết toàn bộ giao diện bằng tiếng Việt."
+    ],
+    "donts": [
+      "**Don't** dùng lưới thẻ có icon.",
+      "**Don't** đổ bóng để tạo chiều sâu.",
+      "**Don't** để khung hình là nguồn thông tin duy nhất."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "af3a36936ae899e55c0293aff94a95bd0dd3457501d0828ec5927471b6900441"
+  }
+}

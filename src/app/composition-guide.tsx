@@ -21,7 +21,7 @@ export function ThirdsGrid() {
   return (
     <svg data-testid="thirds-grid" viewBox="0 0 320 180" preserveAspectRatio="none" aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full">
       {/* Nét trắng lót dưới nét đậm để thấy được trên mọi nền. */}
-      {([["#ffffff", 4], ["#10213f", 1.5]] as const).map(([color, width]) => (
+      {([["#ffffff", 4], ["#1d0f2b", 1.5]] as const).map(([color, width]) => (
         <path key={color} d="M106.7 0v180M213.3 0v180M0 60h320M0 120h320" stroke={color} strokeWidth={width} fill="none" />
       ))}
     </svg>

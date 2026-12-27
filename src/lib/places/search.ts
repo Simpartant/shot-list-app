@@ -31,24 +31,53 @@ export function placeTypeFromOsm(key: string, value: string): PlaceType | null {
   return BY_TAG[`${key}=${value}`] ?? null;
 }
 
-type Properties = Partial<Record<"name" | "osm_key" | "osm_value" | "city" | "county" | "state" | "country", string>>;
+const ENDPOINT = "https://nominatim.openstreetmap.org/search";
+const MIN_GAP_MS = 1000;
+
+type Item = {
+  name?: string;
+  category?: string;
+  type?: string;
+  address?: Partial<Record<"city" | "town" | "state" | "county" | "country", string>>;
+};
 
 export function parsePlaces(data: unknown): Place[] {
-  const features = (data as { features?: { properties?: Properties }[] } | null)?.features ?? [];
   const places = new Map<string, Place>();
-  for (const { properties: p = {} } of features) {
-    if (!p.name) continue;
-    const area = [p.city ?? p.county ?? p.state, p.country].filter(Boolean).join(", ");
-    const type = placeTypeFromOsm(p.osm_key ?? "", p.osm_value ?? "") ?? detectPlaceType(p.name);
-    const id = `${p.name}|${area}`;
-    if (!places.has(id)) places.set(id, { name: p.name, area, type });
+  for (const { name, category = "", type = "", address = {} } of Array.isArray(data) ? (data as Item[]) : []) {
+    if (!name) continue;
+    const area = [address.city ?? address.town ?? address.state ?? address.county, address.country].filter(Boolean).join(", ");
+    const id = `${name}|${area}`;
+    if (!places.has(id)) places.set(id, { name, area, type: placeTypeFromOsm(category, type) ?? detectPlaceType(name) });
   }
   return [...places.values()];
 }
 
-export async function searchPlaces(query: string, signal: AbortSignal): Promise<Place[]> {
-  const params = new URLSearchParams({ q: query, limit: "5", lat: "16", lon: "107" });
-  const response = await fetch(`https://photon.komoot.io/api/?${params}`, { signal });
-  if (!response.ok) throw new Error(`Photon ${response.status}`);
-  return parsePlaces(await response.json());
+const pause = (ms: number, signal: AbortSignal) =>
+  new Promise<void>((resolve, reject) => {
+    const timer = setTimeout(resolve, ms);
+    signal.addEventListener("abort", () => {
+      clearTimeout(timer);
+      reject(signal.reason);
+    });
+  });
+
+export function createPlaceSearch() {
+  const known = new Map<string, Place[]>();
+  let lastCallAt = -Infinity;
+
+  return async function searchPlaces(query: string, signal: AbortSignal): Promise<Place[]> {
+    const cached = known.get(query);
+    if (cached) return cached;
+    const wait = lastCallAt + MIN_GAP_MS - Date.now();
+    if (wait > 0) await pause(wait, signal);
+    lastCallAt = Date.now();
+    const params = new URLSearchParams({
+      q: query, format: "jsonv2", limit: "5", addressdetails: "1", "accept-language": "vi", viewbox: "102,24,110,8",
+    });
+    const response = await fetch(`${ENDPOINT}?${params}`, { signal });
+    if (!response.ok) throw new Error(`Nominatim ${response.status}`);
+    const places = parsePlaces(await response.json());
+    known.set(query, places);
+    return places;
+  };
 }

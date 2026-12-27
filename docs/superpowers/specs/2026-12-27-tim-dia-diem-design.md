@@ -3,6 +3,8 @@
 Trạng thái: đã duyệt ngày 2026-12-27 (bản miễn phí)
 
 ## Tìm địa điểm
+Phần này đã được thay bằng `2026-12-27-doi-sang-nominatim-design.md`.
+
 - Gõ từ 3 ký tự thì hiện tối đa 5 địa điểm (Photon, dữ liệu OpenStreetMap), chờ 350ms giữa các lần gọi. Chọn bằng chuột, chạm hoặc phím mũi tên + Enter.
 - Chọn một địa điểm thì có ngay gợi ý. Vẫn gõ tay rồi gửi được, kể cả khi mất mạng.
 - Ghi rõ chữ đang gõ được gửi tới dịch vụ bên ngoài, và ghi nguồn OpenStreetMap.

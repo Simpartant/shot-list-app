@@ -317,3 +317,20 @@ test("cảnh trước và cảnh sau nói cùng một cách chuyển", () => {
   fireEvent.click(screen.getByRole("button", { name: /^Cảnh 4:/ }));
   expect(screen.getByText(/^Đầu cảnh: lặp lại đúng động tác/)).toBeTruthy();
 });
+
+test("đóng chế độ quay thì focus về đúng cảnh đang xem", async () => {
+  render(<ShotSuggester />);
+  submit("bãi biển");
+  shoot();
+  press("Bỏ qua");
+  press("Bỏ qua");
+  press("Đóng");
+  await vi.waitFor(() => expect(document.activeElement?.textContent).toMatch(/^3\./));
+});
+
+test("dòng Đang tìm không biến mất khi rời ô nhập, để nút gửi không nhảy", () => {
+  render(<ShotSuggester />);
+  type("bãi biển");
+  fireEvent.blur(input());
+  expect(screen.getByText("Đang tìm…")).toBeTruthy();
+});

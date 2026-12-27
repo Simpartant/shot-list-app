@@ -34,6 +34,10 @@ export function ShotSuggester() {
   const [selectedId, setSelectedId] = useState<ShotId | null>(null);
   const [grid, setGrid] = useState(false);
   const [shooting, setShooting] = useState(false);
+  const [returned, setReturned] = useState(0);
+  const opened = useRef(false);
+  const closing = useRef(false);
+  const listRef = useRef<HTMLOListElement>(null);
   const [crew, setCrew] = useCrew();
   const { done, toggle } = useDoneShots(result?.location ?? "");
   const wide = useSyncExternalStore(watchWide, isWide, () => false);
@@ -53,23 +57,47 @@ export function ShotSuggester() {
   }, [jump]);
 
   useEffect(() => {
-    const closed = () => setShooting(false);
+    const closed = () => {
+      if (!opened.current) return;
+      opened.current = false;
+      setShooting(false);
+      setReturned((count) => count + 1);
+    };
     window.addEventListener("popstate", closed);
     return () => window.removeEventListener("popstate", closed);
   }, []);
+
+  useEffect(() => {
+    if (!returned) return;
+    const frame = requestAnimationFrame(() => {
+      const button = listRef.current?.querySelector<HTMLButtonElement>('button[aria-current="true"]');
+      button?.closest("li")?.scrollIntoView?.({ block: isWide() ? "nearest" : "start" });
+      button?.focus({ preventScroll: true });
+      window.history.scrollRestoration = "auto";
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [returned]);
 
   function startShooting() {
     if (!result) return;
     setFilter("all");
     setSelectedId(defaultShot(result.shots, done));
+    window.history.scrollRestoration = "manual";
     window.history.pushState({ ...window.history.state, shooting: true }, "");
+    opened.current = true;
+    closing.current = false;
     setShooting(true);
   }
 
   function stopShooting() {
+    if (closing.current || !opened.current) return;
+    closing.current = true;
     if (window.history.state?.shooting) window.history.back();
-    else setShooting(false);
-    if (selectedId) setJump({ id: selectedId, focus: false });
+    else {
+      opened.current = false;
+      setShooting(false);
+      setReturned((count) => count + 1);
+    }
   }
 
   function reset(next: Result) {
@@ -241,7 +269,7 @@ export function ShotSuggester() {
               Dữ liệu mẫu, chưa phải gợi ý riêng cho địa điểm này. Hình vẽ minh họa, không phải ảnh của địa điểm. Quay và dựng theo số cảnh. Dấu “Đã quay” được lưu trên máy này.
             </p>
             <div className="mt-4 lg:grid lg:grid-cols-[420px_minmax(0,1fr)] lg:items-start lg:gap-8">
-              <ol aria-label="Danh sách cảnh" className="flex flex-col gap-2">
+              <ol ref={listRef} aria-label="Danh sách cảnh" className="flex flex-col gap-2">
                 {shots.map((shot) => {
                   const current = shot === selected;
                   return (

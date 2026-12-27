@@ -123,7 +123,7 @@ export function ShootMode({ shots, currentId, done, crew, grid, onGrid, onShow, 
           <>
             <div
               ref={scrollRef}
-              onTouchStart={(event) => (touch.current = { x: event.touches[0].clientX, y: event.touches[0].clientY })}
+              onTouchStart={(event) => (touch.current = event.touches.length > 1 ? null : { x: event.touches[0].clientX, y: event.touches[0].clientY })}
               onTouchEnd={handleTouchEnd}
               className="min-h-0 flex-1 overflow-y-auto px-4 py-3"
             >

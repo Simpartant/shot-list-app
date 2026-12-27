@@ -6,7 +6,7 @@ import type { PlaceType } from "@/lib/shots/detect";
 import { LABELS, suggestShots, type Group, type Suggestion } from "@/lib/shots/suggestions";
 import { PlaceSearch } from "./place-search";
 import { ReferencePhotos } from "./reference-photos";
-import { useDoneShots } from "./use-done-shots";
+import { readType, saveType, useDoneShots } from "./use-done-shots";
 import { ShotFrame } from "./shot-frame";
 
 type Result = Suggestion & { location: string; photoQuery: string | null };
@@ -27,7 +27,7 @@ export function ShotSuggester() {
   function show(name: string, type?: PlaceType | null, photoQuery: string | null = null) {
     setError("");
     setFilter("all");
-    setResult({ location: name, photoQuery, ...suggestShots(name, type) });
+    setResult({ location: name, photoQuery, ...suggestShots(name, readType(name) === undefined ? type : readType(name)) });
     // Cất bàn phím ảo để thấy kết quả.
     if (window.matchMedia?.("(pointer: coarse)").matches) inputRef.current?.blur();
   }
@@ -103,7 +103,10 @@ export function ShotSuggester() {
                     key={label}
                     type="button"
                     aria-pressed={result.placeType === type}
-                    onClick={() => setResult({ ...result, ...suggestShots(result.location, type) })}
+                    onClick={() => {
+                      saveType(result.location, type);
+                      setResult({ ...result, ...suggestShots(result.location, type) });
+                    }}
                     className={chip}
                   >
                     {label}

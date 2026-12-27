@@ -153,3 +153,26 @@ test("trình duyệt không cho lưu vẫn đánh dấu được", () => {
   expect(shotBox(1).checked).toBe(true);
   spy.mockRestore();
 });
+
+test("mở lại địa điểm thì giữ loại đã tự chọn cùng dấu đã quay", () => {
+  const first = render(<ShotSuggester />);
+  submit("Bến Thành");
+  fireEvent.click(screen.getByRole("button", { name: "Chợ" }));
+  fireEvent.click(shotBox(2));
+  first.unmount();
+
+  render(<ShotSuggester />);
+  submit("Bến Thành");
+  expect(screen.getByRole("button", { name: "Chợ" }).getAttribute("aria-pressed")).toBe("true");
+  expect(shotBox(2).checked).toBe(true);
+});
+
+test("không ghi đè dấu được đánh ở tab khác", () => {
+  render(<ShotSuggester />);
+  submit("bãi biển");
+  fireEvent.click(shotBox(1));
+  const saved: string[] = JSON.parse(localStorage.getItem("shot-done:bãi biển")!);
+  localStorage.setItem("shot-done:bãi biển", JSON.stringify([...saved, "beach-7"]));
+  fireEvent.click(shotBox(2));
+  expect(JSON.parse(localStorage.getItem("shot-done:bãi biển")!)).toHaveLength(3);
+});

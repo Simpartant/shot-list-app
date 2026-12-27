@@ -126,7 +126,7 @@ Nền wash, viền pencil 2px, chữ 500. Dùng khi kết quả là gợi ý chu
 ### Shot frame (Signature)
 SVG 320×180, `aria-hidden`, mỗi gợi ý một hình (`shot-frame.tsx`). Hình khối phẳng, không viền nét, dùng bảng màu minh họa riêng (trời, biển, cát, gỗ, lá...) chỉ bên trong khung. Nhãn "Cảnh n" và số giây nằm ở hai góc trên, nền mực. Thông tin luôn được lặp lại bằng chữ bên dưới.
 ### Shot entry
-Khung, tên cảnh, "Quay gì", "Cách quay", rồi một dòng nhỏ cỡ cảnh · góc máy · bố cục. Không bọc thẻ ngoài.
+Khung, tên cảnh, "Quay gì", "Cách quay", rồi một dòng nhỏ cỡ cảnh · góc máy · bố cục. Không bọc thẻ ngoài. Cuối mỗi cảnh là ô "Đã quay" (cao tối thiểu 44px, viền pencil; đã chọn thì nền mực, chữ trắng).
 
 ## Do's and Don'ts
 ### Do:

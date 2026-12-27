@@ -127,7 +127,7 @@ export function ShootMode({ shots, currentId, done, crew, grid, onGrid, onShow, 
               onTouchEnd={handleTouchEnd}
               className="min-h-0 flex-1 overflow-y-auto px-4 py-3"
             >
-              <div className="rounded-xl bg-screen p-2 sm:max-w-[max(20rem,calc((100dvh-22rem)*16/9))]">
+              <div className="rounded-xl bg-screen p-2 sm:max-w-[max(20rem,calc((100dvh-22rem)*16/9))] [@media(max-height:640px)]:mx-auto [@media(max-height:640px)]:max-w-56">
                 <div className="relative overflow-hidden rounded">
                   <ShotFrame id={shot.id} />
                   {grid && <ThirdsGrid />}
@@ -139,7 +139,7 @@ export function ShootMode({ shots, currentId, done, crew, grid, onGrid, onShow, 
                 {done.has(shot.id) && " · Đã quay"}
                 {crew === "solo" && needsStand(shot, crew) && " · Cần chỗ kê máy"}
               </p>
-              <ShotHow shots={shots} shot={shot} crew={crew} />
+              <ShotHow shots={shots} shot={shot} crew={crew} howFirst />
               <CompositionNote key={shot.id} id={shot.layout} note={shot.composition} />
               <button type="button" aria-pressed={grid} onClick={onGrid} className={`${focus} mt-2 min-h-11 cursor-pointer rounded-lg border-2 border-plum px-4 text-sm font-medium text-plum aria-pressed:bg-plum aria-pressed:text-white`}>
                 Lưới một phần ba

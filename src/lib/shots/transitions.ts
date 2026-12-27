@@ -10,8 +10,8 @@ export const TRANSITIONS: Record<TransitionId, { name: string; end?: string; sta
   },
   match: {
     name: "Cắt khớp hình",
-    end: "nhớ chỗ và cỡ của vật chính trong khung.",
-    start: "đặt vật có hình giống vậy vào đúng chỗ đó.",
+    end: "để miệng ly tròn ở giữa khung.",
+    start: "canh miệng ống giấy vào giữa khung, đúng chỗ miệng ly.",
     edit: "Cắt khi hai hình trùng vị trí.",
   },
   cover: {
@@ -28,8 +28,8 @@ export const TRANSITIONS: Record<TransitionId, { name: string; end?: string; sta
   },
   exit: {
     name: "Ra và vào khung",
-    end: "đi hẳn ra khỏi khung về bên phải.",
-    start: "để khung trống một nhịp rồi vào từ bên trái.",
+    end: "đi hẳn ra khỏi khung, về phía mép phải của màn hình máy quay.",
+    start: "để khung trống một nhịp rồi vào từ mép trái của màn hình.",
     edit: "Cắt lúc khung trống.",
   },
   sound: {

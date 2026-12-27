@@ -18,6 +18,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 ## Luật khi agent tự làm
 
+- Không thêm comment vào code, kể cả comment JSDoc, JSX, CSS hay dòng tắt lint. Cần giải thích thì đặt tên rõ hơn, viết test, hoặc ghi trong `docs/`. Agent con được giao viết code cũng phải theo.
 - Không xóa dữ liệu, nhánh, thẻ board hay file không do mình tạo trong việc đang làm. Cần xóa thì hỏi chủ dự án.
 - Không để rác trong repo: file tạm, ảnh chụp, log, script thử nghiệm để ngoài repo. Trước khi commit, xem `git status` và chỉ add file thuộc việc đang làm.
 - Không thêm thư viện, file hay tính năng ngoài spec đã duyệt.

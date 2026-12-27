@@ -4,7 +4,6 @@ import { COMPOSITIONS, type CompositionId } from "@/lib/shots/compositions";
 const line = { fill: "none", stroke: "currentColor", strokeWidth: 2 } as const;
 const dot = (x: number, y: number, r = 5) => <circle key={`${x}-${y}`} cx={x} cy={y} r={r} fill="currentColor" />;
 
-// Sơ đồ 96×54: chấm và khối đặc là chủ thể, nét là đường bố cục.
 const DIAGRAMS: Record<CompositionId, ReactNode> = {
   thirds: <><path {...line} strokeWidth={1} d="M32 0v54M64 0v54M0 18h96M0 36h96" />{dot(64, 18)}</>,
   center: <><path {...line} strokeDasharray="3 3" d="M48 0v54" />{dot(48, 27, 9)}<path {...line} d="M14 12v30M82 12v30" /></>,
@@ -20,7 +19,6 @@ const DIAGRAMS: Record<CompositionId, ReactNode> = {
 export function ThirdsGrid() {
   return (
     <svg data-testid="thirds-grid" viewBox="0 0 320 180" preserveAspectRatio="none" aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full">
-      {/* Nét trắng lót dưới nét đậm để thấy được trên mọi nền. */}
       {([["#ffffff", 4], ["#1d0f2b", 1.5]] as const).map(([color, width]) => (
         <path key={color} d="M106.7 0v180M213.3 0v180M0 60h320M0 120h320" stroke={color} strokeWidth={width} fill="none" />
       ))}

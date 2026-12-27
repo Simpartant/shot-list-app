@@ -10,12 +10,10 @@ type Props = {
   onPick: (place: Place) => void;
   inputRef: RefObject<HTMLInputElement | null>;
   error: string;
-  /** Địa điểm vừa gửi: đã có kết quả thì thôi báo không tìm được. */
   sent?: string;
 };
 
 export function PlaceSearch({ value, onChange, onPick, inputRef, error, sent }: Props) {
-  // Chỉ tìm khi người dùng đang gõ, không tìm lại sau khi đã chọn hoặc gửi.
   const [query, setQuery] = useState("");
   const [found, setFound] = useState<{ query: string; places: Place[]; failed: boolean } | null>(null);
   const [active, setActive] = useState(-1);
@@ -48,7 +46,6 @@ export function PlaceSearch({ value, onChange, onPick, inputRef, error, sent }: 
   }
 
   function handleKeyDown(event: KeyboardEvent) {
-    // Enter lúc bộ gõ đang ghép chữ là để chốt chữ, không phải để gửi.
     if (event.nativeEvent.isComposing) {
       if (event.key === "Enter") event.preventDefault();
       return;
@@ -108,7 +105,6 @@ export function PlaceSearch({ value, onChange, onPick, inputRef, error, sent }: 
             id={`place-${i}`}
             role="option"
             aria-selected={i === active}
-            // Giữ focus ở ô nhập để danh sách không đóng trước khi kịp chọn.
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => pick(place)}
             className="cursor-pointer px-3 py-2 break-words aria-selected:bg-ground hover:bg-ground"

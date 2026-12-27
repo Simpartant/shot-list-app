@@ -10,7 +10,6 @@ export function ReferencePhotos({ query }: { query: string }) {
     const controller = new AbortController();
     searchPhotos(query, controller.signal)
       .then((photos) => setFound({ query, photos }))
-      // Ảnh chỉ để tham khảo: lỗi thì ẩn, không chặn gợi ý.
       .catch(() => {});
     return () => controller.abort();
   }, [query]);
@@ -27,7 +26,6 @@ export function ReferencePhotos({ query }: { query: string }) {
         {found.photos.map((photo) => (
           <figure key={photo.page} className="min-w-0">
             <a href={photo.page} target="_blank" rel="noopener noreferrer">
-              {/* eslint-disable-next-line @next/next/no-img-element -- ảnh ngoài, Wikimedia đã thu nhỏ sẵn */}
               <img src={photo.src} alt={photo.title} loading="lazy" className="aspect-video w-full rounded-lg object-cover" />
             </a>
             <figcaption className="mt-1 text-xs break-words text-muted">

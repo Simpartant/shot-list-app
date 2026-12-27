@@ -39,7 +39,6 @@ export const LABELS: Record<PlaceType, string> = {
 
 type Row = [title: string, what: string, how: string, seconds: number, size: string, angle: string, composition: string, layout: CompositionId];
 
-// Công thức 9 shot, theo thứ tự dựng: 2 giới thiệu, 2 toàn, 2 trung, 2 cận, 1 đặc biệt.
 const GROUPS: Group[] = ["intro", "intro", "wide", "wide", "medium", "medium", "close", "close", "special"];
 
 const set = (key: PlaceType | "general", story: string, order: number[], rows: Row[]) => ({
@@ -50,7 +49,6 @@ const set = (key: PlaceType | "general", story: string, order: number[], rows: R
   }),
 });
 
-// Dữ liệu mẫu, chưa gọi AI.
 const STORIES: Record<PlaceType | "general", { story: string; shots: Shot[] }> = {
   cafe: set("cafe", "Một buổi ngồi quán", [1, 2, 6, 7, 8, 5, 3, 4, 9], [
     ["Mặt tiền quán", "Cửa quán, biển hiệu và vài chiếc bàn phía trước.", "Đứng bên kia lối đi, cầm máy ngang mắt, giữ yên.", 4, "Toàn cảnh", "Ngang tầm mắt", "Cửa quán là chủ thể", "center"],
@@ -164,7 +162,6 @@ const STORIES: Record<PlaceType | "general", { story: string; shots: Shot[] }> =
   ]),
 };
 
-/** `type` bỏ trống thì đoán theo tên; null là dùng bộ chung. */
 export function suggestShots(location: string, type?: PlaceType | null): Suggestion {
   const placeType = type === undefined ? detectPlaceType(location) : type;
   return {

@@ -18,7 +18,6 @@ type Props = {
 export function ShotDetail({ shot, number, done, grid, headingRef, onGrid, onToggle }: Props) {
   return (
     <article aria-labelledby="shot-title">
-      {/* Màn thấp thì thu hình lại để tên và thông số vẫn nằm trong khung nhìn. */}
       <div className="rounded-xl bg-screen p-2 sm:p-3 lg:max-w-[max(24rem,calc((100dvh-28rem)*16/9))]">
         <div className="relative overflow-hidden rounded">
           <ShotFrame id={shot.id} />

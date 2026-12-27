@@ -26,7 +26,6 @@ type Props = {
   onFilter: (filter: Filter) => void;
 };
 
-/** Thanh thời lượng của câu chuyện: mỗi đoạn là một cảnh, rộng theo số giây. */
 export function StoryStrip({ shots, done, selected, filter, onSelect, onFilter }: Props) {
   return (
     <>

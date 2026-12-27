@@ -12,7 +12,6 @@ type Page = {
 
 const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
 
-// Kết quả chỉ được React hiển thị dạng chữ, không chèn làm HTML.
 const plain = (html = "") =>
   html
     .replace(/<[^>]*>/g, "")

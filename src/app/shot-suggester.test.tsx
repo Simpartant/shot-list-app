@@ -12,6 +12,7 @@ const fetchMock = vi.fn(async (url: string) => {
 beforeEach(() => vi.stubGlobal("fetch", fetchMock));
 afterEach(() => {
   cleanup();
+  localStorage.clear();
   fetchMock.mockClear();
   vi.unstubAllGlobals();
 });
@@ -22,10 +23,10 @@ function submit(value: string) {
   fireEvent.submit(input.closest("form")!);
 }
 
-test("gửi địa điểm thì hiện 5 gợi ý và ghi chú dữ liệu mẫu", () => {
+test("gửi địa điểm thì hiện 9 cảnh và ghi chú dữ liệu mẫu", () => {
   render(<ShotSuggester />);
   submit("  bãi biển  ");
-  expect(screen.getAllByRole("listitem")).toHaveLength(5);
+  expect(screen.getAllByRole("listitem")).toHaveLength(9);
   expect(screen.getByText(/Dữ liệu mẫu/)).toBeTruthy();
 });
 
@@ -34,7 +35,7 @@ test("để trống thì báo lỗi và giữ kết quả cũ", () => {
   submit("bãi biển");
   submit("   ");
   expect(screen.getByText("Nhập địa điểm quay")).toBeTruthy();
-  expect(screen.getAllByRole("listitem")).toHaveLength(5);
+  expect(screen.getAllByRole("listitem")).toHaveLength(9);
 });
 
 test("không nhận ra loại thì nói rõ", () => {
@@ -61,7 +62,7 @@ test("chỉ đọc một dòng trạng thái ngắn, không đọc cả danh sá
   render(<ShotSuggester />);
   submit("bãi biển");
   const status = screen.getByRole("status");
-  expect(status.textContent).toBe("Có 5 gợi ý cho bãi biển");
+  expect(status.textContent).toBe("Có 9 gợi ý cho bãi biển");
   expect(status.querySelector("li")).toBeNull();
 });
 
@@ -90,7 +91,7 @@ test("đổi loại và lọc theo chủ thể", () => {
   submit("sân bay");
   fireEvent.click(screen.getByRole("button", { name: "Chợ" }));
   expect(screen.getByText("Rổ cà chua đầy màu")).toBeTruthy();
-  fireEvent.click(screen.getByRole("button", { name: "Chi tiết" }));
+  fireEvent.click(screen.getByRole("button", { name: "Cận" }));
   expect(screen.getAllByRole("listitem")).toHaveLength(2);
   expect(screen.getByRole("status").textContent).toBe("Có 2 gợi ý cho sân bay");
 });
@@ -101,7 +102,7 @@ test("mất mạng thì báo, vẫn gửi tay được", async () => {
   type("bãi biển");
   expect(await screen.findByText(/Không tìm được địa điểm/)).toBeTruthy();
   fireEvent.submit(screen.getByRole("combobox").closest("form")!);
-  expect(screen.getAllByRole("listitem")).toHaveLength(5);
+  expect(screen.getAllByRole("listitem")).toHaveLength(9);
 });
 
 test("gửi lại địa điểm vừa chọn thì giữ loại, ảnh và chỉ tìm ảnh theo tên", async () => {
@@ -124,4 +125,31 @@ test("rời ô nhập không làm mất thông báo (nút gửi không bị nh�
   await screen.findByText(/Không tìm được địa điểm/);
   fireEvent.blur(screen.getByRole("combobox"));
   expect(screen.getByText(/Không tìm được địa điểm/)).toBeTruthy();
+});
+
+const shotBox = (n: number) => screen.getByRole("checkbox", { name: `Đã quay cảnh ${n}` }) as HTMLInputElement;
+
+test("đánh dấu đã quay thì đếm, lưu lại và còn sau khi mở lại", () => {
+  const first = render(<ShotSuggester />);
+  submit("bãi biển");
+  fireEvent.click(shotBox(3));
+  expect(screen.getByText(/Đã quay 1\/9/)).toBeTruthy();
+  first.unmount();
+
+  render(<ShotSuggester />);
+  submit("Bãi Biển");
+  expect(shotBox(3).checked).toBe(true);
+  submit("quán cà phê");
+  expect(screen.getByText(/Đã quay 0\/9/)).toBeTruthy();
+});
+
+test("trình duyệt không cho lưu vẫn đánh dấu được", () => {
+  const spy = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+    throw new Error("quota");
+  });
+  render(<ShotSuggester />);
+  submit("bãi biển");
+  fireEvent.click(shotBox(1));
+  expect(shotBox(1).checked).toBe(true);
+  spy.mockRestore();
 });

@@ -561,3 +561,36 @@ test("đổi địa điểm thì bỏ bản in cũ", () => {
   submit("chợ Bến Thành");
   expect(screen.queryByTestId("print-sheet")).toBeNull();
 });
+
+const titles = () => within(screen.getByRole("main")).getAllByRole("listitem").map((li) => li.textContent!.match(/^(\d)\./)![1]);
+
+test("đỡ mất công đổi thứ tự danh sách, giữ số cảnh và nhớ lựa chọn", () => {
+  render(<ShotSuggester />);
+  submit("chợ");
+  fireEvent.click(screen.getByLabelText("Đỡ mất công"));
+  expect(titles()).toEqual(["1", "2", "5", "6", "3", "4", "9", "7", "8"]);
+  expect(screen.getByRole("list", { name: "Kê máy hoặc có bạn trong khung" })).toBeTruthy();
+  cleanup();
+  render(<ShotSuggester />);
+  submit("chợ");
+  expect((screen.getByLabelText("Đỡ mất công") as HTMLInputElement).checked).toBe(true);
+  fireEvent.click(screen.getByLabelText("Theo video"));
+  expect(titles()).toEqual(["1", "2", "3", "4", "5", "6", "7", "8", "9"]);
+});
+
+test("chế độ quay và bản PDF đi theo thứ tự đỡ mất công", () => {
+  render(<ShotSuggester />);
+  submit("chợ");
+  fireEvent.click(screen.getByLabelText("Đỡ mất công"));
+  const { sheet } = savePdf();
+  expect(within(sheet).getAllByRole("heading", { level: 2, hidden: true }).map((h) => h.textContent![0]).join("")).toBe("125634978");
+  expect(sheet.textContent).toContain("Cầm tay: cận cảnh");
+  fireEvent.click(screen.getByRole("button", { name: "Bắt đầu quay" }));
+  const dialog = screen.getByRole("dialog", { hidden: true });
+  const at = () => within(dialog).getByRole("status", { hidden: true }).textContent;
+  expect(at()).toBe("Cảnh 1 / 9");
+  for (const next of ["2", "5", "6", "3"]) {
+    fireEvent.click(within(dialog).getByRole("button", { name: "Bỏ qua", hidden: true }));
+    expect(at()).toBe(`Cảnh ${next} / 9`);
+  }
+});

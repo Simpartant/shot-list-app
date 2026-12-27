@@ -34,6 +34,7 @@ function useAwake() {
 
 type Props = {
   shots: Shot[];
+  order: Shot[];
   currentId: ShotId;
   done: ReadonlySet<ShotId>;
   crew: Crew;
@@ -44,7 +45,7 @@ type Props = {
   onClose: () => void;
 };
 
-export function ShootMode({ shots, currentId, done, crew, guides, onGuides, onShow, onMark, onClose }: Props) {
+export function ShootMode({ shots, order, currentId, done, crew, guides, onGuides, onShow, onMark, onClose }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const touch = useRef<{ x: number; y: number } | null>(null);
@@ -60,13 +61,13 @@ export function ShootMode({ shots, currentId, done, crew, guides, onGuides, onSh
     scrollRef.current?.scrollTo?.(0, 0);
   }, [currentId]);
 
-  const at = shots.findIndex((shot) => shot.id === currentId);
-  const shot = shots[at];
+  const at = order.findIndex((shot) => shot.id === currentId);
+  const shot = order[at];
   const finished = shots.every((item) => done.has(item.id));
-  const after = nextUnshot(shots, done, currentId);
+  const after = nextUnshot(order, done, currentId);
 
   function step(by: number) {
-    const target = shots[at + by];
+    const target = order[at + by];
     if (target) onShow(target.id);
   }
 
@@ -102,11 +103,11 @@ export function ShootMode({ shots, currentId, done, crew, guides, onGuides, onSh
               Đóng
             </button>
             <p role="status" className="font-display text-lg font-extrabold">
-              {finished ? "Xong" : `Cảnh ${at + 1} / ${shots.length}`}
+              {finished ? "Xong" : `Cảnh ${shots.indexOf(shot) + 1} / ${shots.length}`}
             </p>
           </div>
           <div aria-hidden="true" className="mt-1 flex gap-1">
-            {shots.map((item) => (
+            {order.map((item) => (
               <span key={item.id} className={`h-1.5 flex-1 rounded-full ${done.has(item.id) ? "bg-plum" : item.id === currentId ? "bg-gold" : "bg-muted/30"}`} />
             ))}
           </div>

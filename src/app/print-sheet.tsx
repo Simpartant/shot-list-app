@@ -1,17 +1,10 @@
 import { COMPOSITIONS } from "@/lib/shots/compositions";
 import type { ShotSection } from "@/lib/shots/order";
 import { howFor, needsStand, transitionsAt, type Crew } from "@/lib/shots/shooting";
-import type { Group, Shot } from "@/lib/shots/suggestions";
+import type { Shot } from "@/lib/shots/suggestions";
+import { GROUP_BG } from "@/lib/shots/view";
 import { CompositionOverlay } from "./composition-guide";
 import { ShotFrame } from "./shot-frame";
-
-const BADGE: Record<Group, string> = {
-  intro: "bg-intro",
-  wide: "bg-wide",
-  medium: "bg-medium",
-  close: "bg-close",
-  special: "bg-special",
-};
 
 type Props = { location: string; story: string; shots: Shot[]; groups: ShotSection[]; crew: Crew; guides: boolean };
 
@@ -19,7 +12,7 @@ export function PrintSheet({ location, story, shots, groups, crew, guides }: Pro
   const number = (shot: Shot) => shots.indexOf(shot) + 1;
   const stand = (shot: Shot) => crew === "solo" && needsStand(shot, crew);
   const badge = (shot: Shot) => (
-    <span className={`${BADGE[shot.group]} inline-flex size-[7mm] shrink-0 items-center justify-center rounded-full text-[12pt] font-bold`}>{number(shot)}</span>
+    <span className={`${GROUP_BG[shot.group]} inline-flex size-[7mm] shrink-0 items-center justify-center rounded-full text-[12pt] font-bold`}>{number(shot)}</span>
   );
 
   return (

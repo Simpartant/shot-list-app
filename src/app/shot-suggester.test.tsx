@@ -108,14 +108,12 @@ test("gõ tay rồi gửi thì không gọi ảnh", () => {
   expect(fetchMock).not.toHaveBeenCalled();
 });
 
-test("đổi loại và lọc theo chủ thể", () => {
+test("đổi loại thì đổi bộ cảnh", () => {
   render(<ShotSuggester />);
   submit("sân bay");
   chooseType("market");
   expect(screen.getByText(/Rổ cà chua đầy màu/)).toBeTruthy();
-  fireEvent.click(screen.getByRole("button", { name: "Cận" }));
-  expect(screen.getAllByRole("listitem")).toHaveLength(2);
-  expect(screen.getByRole("status").textContent).toBe("Có 2 gợi ý cho sân bay");
+  expect(screen.getByRole("status").textContent).toBe("Có 9 gợi ý cho sân bay");
 });
 
 test("mất mạng thì báo, vẫn gửi tay được", async () => {
@@ -149,6 +147,21 @@ test("rời ô nhập không làm mất thông báo (nút gửi không bị nh�
   expect(screen.getByText(/Không tìm được địa điểm/)).toBeTruthy();
 });
 
+const openOptions = () => fireEvent.click(screen.getByRole("button", { name: "Tùy chọn" }));
+const closeOptions = () => fireEvent.click(screen.getByRole("button", { name: "Xong" }));
+const choose = (label: string) => {
+  openOptions();
+  fireEvent.click(screen.getByLabelText(label));
+  closeOptions();
+};
+const toggleGuides = () => {
+  openOptions();
+  fireEvent.click(screen.getByRole("button", { name: "Đường bố cục trên hình" }));
+  closeOptions();
+};
+const openShot = (n: number) => fireEvent.click(screen.getByRole("button", { name: new RegExp(`^${n}\\s*\\.`) }));
+const wideScreen = () =>
+  vi.stubGlobal("matchMedia", (query: string) => ({ matches: query.includes("min-width"), addEventListener() {}, removeEventListener() {} }));
 const shotBox = (n: number) => screen.getByRole("checkbox", { name: `Đã quay cảnh ${n}` }) as HTMLInputElement;
 
 test("đánh dấu đã quay thì đếm, lưu lại và còn sau khi mở lại", () => {
@@ -202,6 +215,7 @@ test("không ghi đè dấu được đánh ở tab khác", () => {
 test("bấm tên bố cục thì mở giải thích, bấm lại thì đóng", () => {
   render(<ShotSuggester />);
   submit("bãi biển");
+  openShot(1);
   const button = screen.getAllByRole("button", { name: /^Bố cục:/ })[0];
   expect(button.getAttribute("aria-expanded")).toBe("false");
   fireEvent.click(button);
@@ -211,51 +225,67 @@ test("bấm tên bố cục thì mở giải thích, bấm lại thì đóng", (
   expect(screen.queryByText("Cách làm trên điện thoại")).toBeNull();
 });
 
-test("công tắc đường bố cục phủ mọi hình rồi gỡ đi", () => {
+test("đường bố cục trong Tùy chọn phủ mọi hình rồi gỡ đi", () => {
   render(<ShotSuggester />);
   submit("bãi biển");
-  const toggle = screen.getByRole("button", { name: "Đường bố cục trên mọi hình" });
   expect(screen.queryAllByTestId("composition-overlay")).toHaveLength(0);
-  fireEvent.click(toggle);
-  expect(screen.getAllByTestId("composition-overlay")).toHaveLength(10);
+  toggleGuides();
+  expect(screen.getAllByTestId("composition-overlay")).toHaveLength(9);
   const drawn = screen.getAllByTestId("composition-overlay").map((overlay) => overlay.getAttribute("data-layout"));
   expect(new Set(drawn).size).toBeGreaterThanOrEqual(4);
   expect(screen.queryByText("Gần")).toBeNull();
-  fireEvent.click(screen.getByRole("button", { name: /^Cảnh 8: Sóng tràn lên/ }));
+  openShot(8);
   expect(screen.getAllByText("Gần")).toHaveLength(1);
-  fireEvent.click(screen.getByRole("button", { name: "Đường bố cục trên mọi hình" }));
+  toggleGuides();
   expect(screen.queryAllByTestId("composition-overlay")).toHaveLength(0);
 });
 
 const heading = () => screen.getByRole("heading", { level: 3, name: /^\d\./ }).textContent;
 
+test("điện thoại: lúc đầu không cảnh nào mở, chạm thì mở, chạm lại thì đóng", () => {
+  render(<ShotSuggester />);
+  submit("bãi biển");
+  expect(screen.queryByRole("article")).toBeNull();
+  openShot(3);
+  expect(heading()).toMatch(/^3\./);
+  openShot(3);
+  expect(screen.queryByRole("article")).toBeNull();
+});
+
 test("đánh dấu cảnh đang xem không làm nhảy sang cảnh khác", () => {
+  wideScreen();
   render(<ShotSuggester />);
   submit("bãi biển");
   expect(heading()).toMatch(/^1\./);
-  fireEvent.click(screen.getByRole("button", { name: "Đánh dấu đã quay" }));
+  fireEvent.click(shotBox(1));
   expect(heading()).toMatch(/^1\./);
   expect(shotBox(1).checked).toBe(true);
 });
 
-test("mở lại thì chọn cảnh chưa quay đầu tiên; bấm đoạn trên thanh thì đổi cảnh", () => {
+test("máy tính: mở lại thì chọn sẵn cảnh chưa quay đầu tiên", () => {
+  wideScreen();
   localStorage.setItem("shot-done:bãi biển", JSON.stringify(["beach-1"]));
   render(<ShotSuggester />);
   submit("bãi biển");
   expect(heading()).toMatch(/^2\./);
-  fireEvent.click(screen.getByRole("button", { name: /^Cảnh 7:/ }));
-  expect(heading()).toMatch(/^7\./);
 });
 
-test("lọc thì chọn cảnh đầu nhóm; bấm đoạn ngoài nhóm thì bỏ lọc", () => {
+test("có kết quả thì bỏ nút Gợi ý góc quay, không còn nút lọc nhóm", () => {
+  render(<ShotSuggester />);
+  expect(screen.getByRole("button", { name: "Gợi ý góc quay" })).toBeTruthy();
+  submit("bãi biển");
+  expect(screen.queryByRole("button", { name: "Gợi ý góc quay" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Cận" })).toBeNull();
+  expect(screen.queryByRole("radio")).toBeNull();
+});
+
+test("đóng Tùy chọn thì focus về nút Tùy chọn", () => {
   render(<ShotSuggester />);
   submit("bãi biển");
-  fireEvent.click(screen.getByRole("button", { name: "Cận" }));
-  expect(heading()).toMatch(/^7\./);
-  expect(screen.getAllByRole("listitem")).toHaveLength(2);
-  fireEvent.click(screen.getByRole("button", { name: /^Cảnh 1:/ }));
-  expect(screen.getAllByRole("listitem")).toHaveLength(9);
-  expect(heading()).toMatch(/^1\./);
+  openOptions();
+  closeOptions();
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(document.activeElement).toBe(screen.getByRole("button", { name: "Tùy chọn" }));
 });
 
 test("tự chọn loại Chung thì không còn báo chưa nhận ra", () => {
@@ -278,7 +308,7 @@ test("màn rộng: bấm lại cảnh đang chọn rồi gõ thì focus không b
   vi.stubGlobal("matchMedia", (query: string) => ({ matches: query.includes("min-width"), addEventListener() {}, removeEventListener() {} }));
   render(<ShotSuggester />);
   submit("bãi biển");
-  fireEvent.click(screen.getByRole("button", { name: /^1\. / }));
+  fireEvent.click(screen.getByRole("button", { name: /^1\s*\./ }));
   const box = screen.getByLabelText("Địa điểm quay");
   box.focus();
   fireEvent.change(box, { target: { value: "bãi biển a" } });
@@ -321,25 +351,26 @@ test("chế độ quay đóng bằng nút và bằng nút quay lại, dấu dùn
 test("đổi sang có người quay giúp thì đổi cách quay, bỏ nhãn kê máy và được nhớ", () => {
   const first = render(<ShotSuggester />);
   submit("quán cà phê");
-  fireEvent.click(screen.getByRole("button", { name: /^Cảnh 3:/ }));
+  openShot(3);
   expect(screen.getByText(/bấm quay rồi đi ra và bước vào/)).toBeTruthy();
   expect(screen.getByText("Cần chỗ kê máy")).toBeTruthy();
-  fireEvent.click(screen.getByRole("radio", { name: "Có người quay giúp" }));
+  choose("Có người quay giúp");
   expect(screen.getByText(/Người quay đứng trong quán/)).toBeTruthy();
   expect(screen.queryByText("Cần chỗ kê máy")).toBeNull();
   first.unmount();
   render(<ShotSuggester />);
   submit("quán cà phê");
+  openOptions();
   expect((screen.getByRole("radio", { name: "Có người quay giúp" }) as HTMLInputElement).checked).toBe(true);
 });
 
 test("cảnh trước và cảnh sau nói cùng một cách chuyển", () => {
   render(<ShotSuggester />);
   submit("quán cà phê");
-  fireEvent.click(screen.getByRole("button", { name: /^Cảnh 3:/ }));
+  openShot(3);
   expect(screen.getByText(/Sang cảnh 4: Cắt theo hành động/)).toBeTruthy();
   expect(screen.getByText(/^Cuối cảnh: bắt đầu một động tác/)).toBeTruthy();
-  fireEvent.click(screen.getByRole("button", { name: /^Cảnh 4:/ }));
+  openShot(4);
   expect(screen.getByText(/^Đầu cảnh: lặp lại đúng động tác/)).toBeTruthy();
 });
 
@@ -526,15 +557,17 @@ function savePdf() {
   const printed: string[] = [];
   const print = vi.fn(() => printed.push(screen.getByTestId("print-sheet").textContent!));
   vi.stubGlobal("print", print);
+  openOptions();
   fireEvent.click(screen.getByRole("button", { name: "Lưu PDF" }));
+  expect(screen.getByText(/mở trang bằng Safari hoặc Chrome/)).toBeTruthy();
+  closeOptions();
   return { print, sheet: screen.getByTestId("print-sheet"), printed };
 }
 
-test("lưu PDF in đủ 9 cảnh dù đang lọc nhóm cận", () => {
+test("lưu PDF in đủ 9 cảnh", () => {
   render(<ShotSuggester />);
   submit("bãi biển");
   expect(screen.queryByTestId("print-sheet")).toBeNull();
-  fireEvent.click(screen.getByRole("button", { name: "Cận" }));
   const { print, sheet, printed } = savePdf();
   expect(print).toHaveBeenCalledTimes(1);
   expect(within(sheet).getAllByRole("article", { hidden: true })).toHaveLength(9);
@@ -547,8 +580,8 @@ test("lưu PDF in đủ 9 cảnh dù đang lọc nhóm cận", () => {
 test("bản PDF theo chế độ người quay và đường bố cục đang bật", () => {
   render(<ShotSuggester />);
   submit("bãi biển");
-  fireEvent.click(screen.getByLabelText("Có người quay giúp"));
-  fireEvent.click(screen.getByRole("button", { name: "Đường bố cục trên mọi hình" }));
+  choose("Có người quay giúp");
+  toggleGuides();
   const { sheet } = savePdf();
   expect(sheet.textContent).toContain("Có người quay giúp");
   expect(within(sheet).getAllByTestId("composition-overlay")).toHaveLength(9);
@@ -567,12 +600,13 @@ const titles = () => within(screen.getByRole("main")).getAllByRole("listitem").m
 test("đỡ mất công đổi thứ tự danh sách, giữ số cảnh và nhớ lựa chọn", () => {
   render(<ShotSuggester />);
   submit("chợ");
-  fireEvent.click(screen.getByLabelText("Đỡ mất công"));
+  choose("Đỡ mất công");
   expect(titles()).toEqual(["1", "2", "5", "6", "3", "4", "9", "7", "8"]);
   expect(screen.getByRole("list", { name: "Kê máy hoặc có bạn trong khung" })).toBeTruthy();
   cleanup();
   render(<ShotSuggester />);
   submit("chợ");
+  openOptions();
   expect((screen.getByLabelText("Đỡ mất công") as HTMLInputElement).checked).toBe(true);
   fireEvent.click(screen.getByLabelText("Theo video"));
   expect(titles()).toEqual(["1", "2", "3", "4", "5", "6", "7", "8", "9"]);
@@ -581,7 +615,7 @@ test("đỡ mất công đổi thứ tự danh sách, giữ số cảnh và nh�
 test("chế độ quay và bản PDF đi theo thứ tự đỡ mất công", () => {
   render(<ShotSuggester />);
   submit("chợ");
-  fireEvent.click(screen.getByLabelText("Đỡ mất công"));
+  choose("Đỡ mất công");
   const { sheet } = savePdf();
   expect(within(sheet).getAllByRole("heading", { level: 2, hidden: true }).map((h) => h.textContent![0]).join("")).toBe("125634978");
   expect(sheet.textContent).toContain("Cầm tay: cận cảnh");
@@ -590,6 +624,7 @@ test("chế độ quay và bản PDF đi theo thứ tự đỡ mất công", () 
   const dialog = screen.getByRole("dialog", { hidden: true });
   const at = () => within(dialog).getByRole("status", { hidden: true }).textContent;
   expect(at()).toBe("Cảnh 1 / 9");
+  expect(dialog.textContent).toContain("3 cảnh cần chỗ kê máy");
   for (const next of ["2", "5", "6", "3"]) {
     fireEvent.click(within(dialog).getByRole("button", { name: "Bỏ qua", hidden: true }));
     expect(at()).toBe(`Cảnh ${next} / 9`);

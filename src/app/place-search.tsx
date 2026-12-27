@@ -111,9 +111,23 @@ export function PlaceSearch({ value, onChange, onPick, inputRef, error, sent }: 
     setActive((i) => (i < 0 && step < 0 ? rows - 1 : (i + step + rows) % rows));
   }
 
+  const note = (className: string) => (
+    <p id="location-note" onMouseDown={(event) => event.preventDefault()} className={className}>
+      Khi bạn tìm địa điểm, chữ đã gõ được gửi tới Nominatim. Dữ liệu ©{" "}
+      <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="underline">
+        OpenStreetMap
+      </a>
+      .
+    </p>
+  );
+
   return (
     <div className="relative min-w-0 lg:max-w-xl lg:flex-1">
-      <div className="flex">
+      <div className="relative flex">
+        <svg aria-hidden="true" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="pointer-events-none absolute top-1/2 left-3 size-4.5 -translate-y-1/2 text-muted">
+          <circle cx="8" cy="8" r="5.5" />
+          <path d="M12 12l4 4" />
+        </svg>
         <input
           ref={inputRef}
           id="location"
@@ -142,45 +156,48 @@ export function PlaceSearch({ value, onChange, onPick, inputRef, error, sent }: 
           enterKeyHint="search"
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? "location-error location-note" : "location-note"}
-          className="h-12 min-w-0 flex-1 rounded-lg bg-white px-3 text-base text-ink placeholder:text-muted focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white"
+          className="h-12 min-w-0 flex-1 rounded-lg bg-white pr-3 pl-10 text-base text-ink placeholder:text-muted focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white"
         />
       </div>
-      <ul
-        id="place-options"
-        role="listbox"
-        aria-label="Địa điểm gợi ý"
-        hidden={!rows}
-        className="absolute inset-x-0 top-13 z-10 overflow-hidden rounded-lg border-2 border-plum bg-white text-ink"
-      >
-        {places.map((place, i) => (
-          <li
-            key={`${place.name}|${place.area}`}
-            id={`place-${i}`}
-            role="option"
-            aria-selected={i === active}
-            onMouseDown={(event) => event.preventDefault()}
-            onClick={() => pick(place)}
-            className="cursor-pointer px-3 py-2 break-words aria-selected:bg-ground hover:bg-ground"
-          >
-            <span className="block font-medium">{place.name}</span>
-            <span className="block text-sm text-muted">
-              {[place.type && LABELS[place.type], place.area].filter(Boolean).join(" · ")}
-            </span>
-          </li>
-        ))}
-        {mapRow >= 0 && (
-          <li
-            id={`place-${mapRow}`}
-            role="option"
-            aria-selected={mapRow === active}
-            onMouseDown={(event) => event.preventDefault()}
-            onClick={search}
-            className="min-h-11 cursor-pointer border-t border-plum/30 px-3 py-2 font-semibold break-words text-plum aria-selected:bg-ground hover:bg-ground"
-          >
-            Tìm “{wanted}” trên bản đồ
-          </li>
-        )}
-      </ul>
+      <div className={`absolute inset-x-0 top-13 z-30 ${rows > 0 ? "overflow-hidden rounded-lg border-2 border-plum bg-white" : ""}`}>
+        <ul
+          id="place-options"
+          role="listbox"
+          aria-label="Địa điểm gợi ý"
+          hidden={!rows}
+          className="text-ink"
+        >
+          {places.map((place, i) => (
+            <li
+              key={`${place.name}|${place.area}`}
+              id={`place-${i}`}
+              role="option"
+              aria-selected={i === active}
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => pick(place)}
+              className="cursor-pointer px-3 py-2 break-words aria-selected:bg-ground hover:bg-ground"
+            >
+              <span className="block font-medium">{place.name}</span>
+              <span className="block text-sm text-muted">
+                {[place.type && LABELS[place.type], place.area].filter(Boolean).join(" · ")}
+              </span>
+            </li>
+          ))}
+          {mapRow >= 0 && (
+            <li
+              id={`place-${mapRow}`}
+              role="option"
+              aria-selected={mapRow === active}
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={search}
+              className="min-h-11 cursor-pointer border-t border-plum/30 px-3 py-2 font-semibold break-words text-plum aria-selected:bg-ground hover:bg-ground"
+            >
+              Tìm “{wanted}” trên bản đồ
+            </li>
+          )}
+        </ul>
+      {rows > 0 && note("border-t border-plum/30 bg-ground px-3 py-1.5 text-xs text-muted")}
+      </div>
       {error && (
         <p id="location-error" role="alert" className="mt-2 inline-block rounded bg-white px-2 py-1 text-sm font-semibold text-danger">
           {error}
@@ -189,7 +206,7 @@ export function PlaceSearch({ value, onChange, onPick, inputRef, error, sent }: 
       {searching && <p className="mt-2 text-sm">Đang tìm…</p>}
       {current && !current.places.length && wanted !== sent && (
         <p role="status" className="mt-2 text-sm">
-          {current.failed ? "Không tìm được địa điểm lúc này." : "Không thấy địa điểm nào."} Bạn vẫn có thể bấm “Gợi ý góc quay”.
+          {current.failed ? "Không tìm được địa điểm lúc này." : "Không thấy địa điểm nào."} {sent === undefined ? "Bạn vẫn có thể bấm “Gợi ý góc quay”." : "Bấm Enter để xem gợi ý theo chữ đã gõ."}
         </p>
       )}
       {(unlisted || retryable) && (
@@ -204,13 +221,7 @@ export function PlaceSearch({ value, onChange, onPick, inputRef, error, sent }: 
           </button>
         </div>
       )}
-      <p id="location-note" className="mt-1 text-xs text-white/80">
-        Khi bạn tìm địa điểm, chữ đã gõ được gửi tới Nominatim. Dữ liệu ©{" "}
-        <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="underline">
-          OpenStreetMap
-        </a>
-        .
-      </p>
+      {rows === 0 && note(unlisted || retryable ? "mt-1 text-xs text-white/80" : "sr-only")}
     </div>
   );
 }

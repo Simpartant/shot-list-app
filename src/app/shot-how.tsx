@@ -1,14 +1,10 @@
-import { howFor, needsStand, type Crew } from "@/lib/shots/shooting";
+import { howFor, needsStand, transitionsAt, type Crew } from "@/lib/shots/shooting";
 import type { Shot } from "@/lib/shots/suggestions";
-import { TRANSITIONS } from "@/lib/shots/transitions";
 
 type Props = { shots: Shot[]; shot: Shot; crew: Crew; howFirst?: boolean };
 
 export function ShotHow({ shots, shot, crew, howFirst }: Props) {
-  const at = shots.indexOf(shot);
-  const before = shots[at - 1]?.next;
-  const start = before && TRANSITIONS[before].start;
-  const out = shot.next && TRANSITIONS[shot.next];
+  const { start, out, nextNumber } = transitionsAt(shots, shot);
   return (
     <>
       <dl className="flex flex-col">
@@ -31,7 +27,7 @@ export function ShotHow({ shots, shot, crew, howFirst }: Props) {
           {out?.end && <p className="mt-1">Cuối cảnh: {out.end}</p>}
           {out && (
             <p className="mt-1 text-muted">
-              Sang cảnh {at + 2}: {out.name}. {out.edit}
+              Sang cảnh {nextNumber}: {out.name}. {out.edit}
             </p>
           )}
         </div>

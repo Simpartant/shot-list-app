@@ -585,6 +585,7 @@ test("chế độ quay và bản PDF đi theo thứ tự đỡ mất công", () 
   const { sheet } = savePdf();
   expect(within(sheet).getAllByRole("heading", { level: 2, hidden: true }).map((h) => h.textContent![0]).join("")).toBe("125634978");
   expect(sheet.textContent).toContain("Cầm tay: cận cảnh");
+  expect(sheet.querySelectorAll("li")).toHaveLength(9);
   fireEvent.click(screen.getByRole("button", { name: "Bắt đầu quay" }));
   const dialog = screen.getByRole("dialog", { hidden: true });
   const at = () => within(dialog).getByRole("status", { hidden: true }).textContent;

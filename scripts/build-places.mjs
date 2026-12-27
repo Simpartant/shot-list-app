@@ -78,7 +78,7 @@ export function buildData(provinces) {
   const ranked = [...found.values()].sort(
     (a, b) => b.famous - a.famous || a.name.length - b.name.length || a.name.localeCompare(b.name, "vi") || a.area - b.area,
   );
-  return { areas, places: ranked.map(({ name, area, type }) => [name, area, type]) };
+  return { areas, famous: ranked.filter((entry) => entry.famous).length, places: ranked.map(({ name, area, type }) => [name, area, type]) };
 }
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));

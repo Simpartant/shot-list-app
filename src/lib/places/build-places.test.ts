@@ -38,5 +38,5 @@ test("gộp mục trùng tên trong một tỉnh, nơi nổi tiếng đứng tr�
       ],
     },
   ]);
-  expect(data).toEqual({ areas: ["Hà Nội"], places: [["Cầu Long Biên", 0, "landmark"], ["Chợ Hôm", 0, "market"]] });
+  expect(data).toEqual({ areas: ["Hà Nội"], famous: 1, places: [["Cầu Long Biên", 0, "landmark"], ["Chợ Hôm", 0, "market"]] });
 });

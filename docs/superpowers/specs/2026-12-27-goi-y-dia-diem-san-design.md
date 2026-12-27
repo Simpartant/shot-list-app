@@ -31,7 +31,7 @@ Bổ sung cho `2026-12-27-doi-sang-nominatim-design.md`: nút "Tìm địa đi�
 
 - Không phân biệt hoa thường. Gõ không dấu vẫn ra; gõ có dấu thì phải đúng dấu.
 - Mỗi từ đã gõ phải là phần đầu của một từ trong tên: "bến th" ra "Chợ Bến Thành".
-- Xếp: tên bắt đầu bằng chữ đã gõ trước, rồi nơi nổi tiếng (có mục Wikidata), rồi tên ngắn.
+- Xếp: nơi nổi tiếng (có mục Wikidata) trước, rồi tên bắt đầu bằng chữ đã gõ, rồi tên ngắn (chủ dự án đổi ngày 2026-12-27).
 
 ## Danh sách
 

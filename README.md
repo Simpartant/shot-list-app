@@ -1,36 +1,32 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Gợi ý góc quay
 
-## Getting Started
+Nhập địa điểm quay, nhận câu chuyện 9 cảnh kèm hình minh họa, cách quay, bố cục và cách chuyển cảnh. Giao diện tiếng Việt, làm cho người tự quay video.
 
-First, run the development server:
+## Chạy trên máy
+
+Cần Node 22.
 
 ```bash
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Mở http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Kiểm tra trước khi mở PR
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run lint
+npm test
+npx next typegen && npx tsc --noEmit
+npm run build
+```
 
-## Learn More
+## Đưa lên mạng
 
-To learn more about Next.js, take a look at the following resources:
+Trang chạy trên Vercel, tự cập nhật khi merge vào `main`. Chi tiết ở `docs/superpowers/specs/2026-12-27-dua-len-mang-design.md`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Tài liệu
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `DESIGN.md`: quy ước giao diện.
+- `docs/superpowers/specs/`: spec của từng tính năng.

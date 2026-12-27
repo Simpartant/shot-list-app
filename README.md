@@ -4,6 +4,18 @@ Nhập địa điểm quay, nhận câu chuyện 9 cảnh kèm hình minh họa,
 
 Tìm địa điểm dùng [Nominatim](https://operations.osmfoundation.org/policies/nominatim/): chỉ gọi khi bấm nút, tối đa 1 lần mỗi giây cho cả trang.
 
+## Danh sách địa điểm
+
+Gợi ý khi đang gõ lấy từ `src/lib/places/places.json`, dữ liệu © những người đóng góp [OpenStreetMap](https://www.openstreetmap.org/copyright), theo giấy phép [ODbL](https://opendatacommons.org/licenses/odbl/). Tệp này cũng được chia sẻ theo ODbL.
+
+Cập nhật (mất vài phút, gọi Overpass):
+
+```bash
+PLACES_CACHE=/tmp/osm node scripts/build-places.mjs
+```
+
+Xóa thư mục cache nếu muốn lấy dữ liệu mới.
+
 ## Chạy trên máy
 
 Cần Node 22.

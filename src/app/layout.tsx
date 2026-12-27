@@ -17,6 +17,7 @@ const bricolage = Bricolage_Grotesque({
 export const metadata: Metadata = {
   title: "Gợi ý góc quay",
   description: "Nhập địa điểm, nhận câu chuyện 9 shot.",
+  robots: { index: false, follow: false },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -65,6 +65,7 @@ export function ShootMode({ shots, order, currentId, done, crew, guides, onGuide
   const shot = order[at];
   const finished = shots.every((item) => done.has(item.id));
   const after = nextUnshot(order, done, currentId);
+  const stands = shots.filter((item) => needsStand(item, crew)).length;
 
   function step(by: number) {
     const target = order[at + by];
@@ -106,6 +107,9 @@ export function ShootMode({ shots, order, currentId, done, crew, guides, onGuide
               {finished ? "Xong" : `Cảnh ${shots.indexOf(shot) + 1} / ${shots.length}`}
             </p>
           </div>
+          {crew === "solo" && stands > 0 && !finished && (
+            <p className="text-sm text-muted">{stands} cảnh cần chỗ kê máy. Ở nơi đông người, đừng để máy xa tầm mắt.</p>
+          )}
           <div aria-hidden="true" className="mt-1 flex gap-1">
             {order.map((item) => (
               <span key={item.id} className={`h-1.5 flex-1 rounded-full ${done.has(item.id) ? "bg-plum" : item.id === currentId ? "bg-gold" : "bg-muted/30"}`} />

@@ -4,24 +4,25 @@ import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, typ
 import { flushSync } from "react-dom";
 import type { Place } from "@/lib/places/search";
 import type { PlaceType } from "@/lib/shots/detect";
-import { sections, type ShootOrder } from "@/lib/shots/order";
+import { sections } from "@/lib/shots/order";
 import { LABELS, suggestShots, type Shot, type ShotId, type Suggestion } from "@/lib/shots/suggestions";
-import { needsStand, type Crew } from "@/lib/shots/shooting";
-import { defaultShot, visibleShots, type Filter } from "@/lib/shots/view";
+import { needsStand } from "@/lib/shots/shooting";
+import { defaultShot, GROUP_BG } from "@/lib/shots/view";
 import { CompositionOverlay } from "./composition-guide";
+import { OptionsSheet } from "./options-sheet";
 import { PlaceSearch } from "./place-search";
 import { PrintSheet } from "./print-sheet";
 import { ReferencePhotos } from "./reference-photos";
 import { ShotDetail } from "./shot-detail";
 import { ShootMode } from "./shoot-mode";
 import { ShotFrame } from "./shot-frame";
-import { StoryStrip } from "./story-strip";
 import { useCrew } from "./use-crew";
 import { useOrder } from "./use-order";
 import { readType, saveType, useDoneShots } from "./use-done-shots";
 
 type Result = Suggestion & { location: string; photoQuery: string | null; picked: boolean };
 
+const PRINT_HINT = "Không thấy gì thì mở trang bằng Safari hoặc Chrome.";
 const WIDE = "(min-width: 64rem)";
 function watchWide(onChange: () => void) {
   const media = window.matchMedia?.(WIDE);
@@ -34,7 +35,7 @@ export function ShotSuggester() {
   const [location, setLocation] = useState("");
   const [error, setError] = useState("");
   const [result, setResult] = useState<Result | null>(null);
-  const [filter, setFilter] = useState<Filter>("all");
+  const [choosing, setChoosing] = useState(false);
   const [selectedId, setSelectedId] = useState<ShotId | null>(null);
   const [guides, setGuides] = useState(false);
   const [shooting, setShooting] = useState(false);
@@ -48,15 +49,15 @@ export function ShotSuggester() {
   const { done, toggle } = useDoneShots(result?.location ?? "");
   const wide = useSyncExternalStore(watchWide, isWide, () => false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const optionsRef = useRef<HTMLButtonElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const rows = useRef(new Map<ShotId, HTMLLIElement>());
   const [jump, setJump] = useState<{ id: ShotId; focus: boolean } | null>(null);
 
   const groups = result ? sections(result.shots, order) : [];
   const ordered = groups.flatMap((group) => group.shots);
-  const shots = visibleShots(ordered, filter);
-  const selected = shots.find((shot) => shot.id === selectedId);
-  if (result && !selected) setSelectedId(defaultShot(shots, done));
+  const selected = ordered.find((shot) => shot.id === selectedId);
+  if (result && wide && !selected) setSelectedId(defaultShot(ordered, done));
 
   useLayoutEffect(() => {
     if (!jump) return;
@@ -88,7 +89,6 @@ export function ShotSuggester() {
 
   function startShooting() {
     if (!result) return;
-    setFilter("all");
     setSelectedId(defaultShot(sections(result.shots, order).flatMap((group) => group.shots), done));
     window.history.scrollRestoration = "manual";
     window.history.pushState({ ...window.history.state, shooting: true }, "");
@@ -109,7 +109,6 @@ export function ShotSuggester() {
   }
 
   function reset(next: Result) {
-    setFilter("all");
     setSelectedId(null);
     setPrinting(false);
     setResult(next);
@@ -156,16 +155,20 @@ export function ShotSuggester() {
   }
 
   function select(shot: Shot, keyboard: boolean) {
-    if (filter !== "all" && shot.group !== filter) setFilter("all");
+    if (!wide && shot.id === selectedId) {
+      setSelectedId(null);
+      return;
+    }
     setSelectedId(shot.id);
     setJump({ id: shot.id, focus: keyboard && wide });
   }
 
-  function changeFilter(next: Filter) {
-    setFilter(next);
-    if (next !== "all") setSelectedId(visibleShots(ordered, next)[0].id);
+  function closeOptions() {
+    setChoosing(false);
+    optionsRef.current?.focus();
   }
 
+  const shotCount = result?.shots.filter((shot) => done.has(shot.id)).length ?? 0;
   const number = (shot: Shot) => result!.shots.indexOf(shot) + 1;
   const detail = selected && (
     <ShotDetail
@@ -174,11 +177,8 @@ export function ShotSuggester() {
       shot={selected}
       crew={crew}
       number={number(selected)}
-      done={done.has(selected.id)}
       guides={guides}
       headingRef={headingRef}
-      onGuides={() => setGuides(!guides)}
-      onToggle={() => toggle(selected.id)}
     />
   );
 
@@ -197,28 +197,35 @@ export function ShotSuggester() {
           <button
             type="button"
             aria-current={current || undefined}
+            aria-expanded={wide ? undefined : current}
             onClick={(event) => select(shot, event.detail === 0)}
-            className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-lg text-left focus-visible:outline-3 focus-visible:outline-plum"
+            className="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 rounded-lg text-left focus-visible:outline-3 focus-visible:outline-plum"
           >
-            <span className={`relative block w-24 shrink-0 overflow-hidden rounded-md sm:w-26 ${current ? "max-lg:hidden" : ""}`}>
+            <span className={`${GROUP_BG[shot.group]} flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-bold`}>{number(shot)}</span>
+            <span className="sr-only">. </span>
+            <span className={`relative block w-19 shrink-0 max-[359px]:w-16 overflow-hidden rounded-md ${current ? "max-lg:hidden" : ""}`}>
               <ShotFrame id={shot.id} />
               {guides && <CompositionOverlay shot={shot} thumbnail />}
             </span>
             <span className="min-w-0">
-              <span className="block font-semibold">
-                {number(shot)}. {shot.title}
-              </span>
-              <span className="block text-[13px] text-ink/80">
-                {shot.size} · {shot.angle} · <span className="whitespace-nowrap">{shot.seconds} giây</span>
-                {crew === "solo" && needsStand(shot, crew) && <span className="whitespace-nowrap"> · Cần chỗ kê máy</span>}
+              <span className="block text-[15px] leading-snug font-semibold">{shot.title}</span>
+              <span className="block text-[13px] text-muted">
+                {shot.size} · <span className="whitespace-nowrap">{shot.seconds} giây</span>
+                {crew === "solo" && needsStand(shot, crew) && <span className="ml-1.5 rounded bg-gold/40 px-1 whitespace-nowrap text-ink">Kê máy</span>}
               </span>
             </span>
           </button>
-          <label className="flex min-h-11 min-w-14 shrink-0 cursor-pointer flex-col items-center justify-center gap-1 rounded-lg text-xs text-muted">
-            <input type="checkbox" checked={done.has(shot.id)} onChange={() => toggle(shot.id)} className="size-6 accent-plum" />
-            <span>
-              Đã quay<span className="sr-only"> cảnh {number(shot)}</span>
-            </span>
+          <label className="flex size-11 shrink-0 cursor-pointer items-center justify-center">
+            <input
+              type="checkbox"
+              aria-label={`Đã quay cảnh ${number(shot)}`}
+              checked={done.has(shot.id)}
+              onChange={() => toggle(shot.id)}
+              className="peer size-7 cursor-pointer appearance-none rounded-full border-2 border-muted/60 checked:border-plum checked:bg-plum focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-plum"
+            />
+            <svg aria-hidden="true" viewBox="0 0 12 12" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="pointer-events-none absolute hidden size-4 peer-checked:block">
+              <path d="M2 6.5l2.5 2.5L10 3.5" />
+            </svg>
           </label>
         </div>
         {!wide && current && <div className="mt-3">{detail}</div>}
@@ -228,11 +235,11 @@ export function ShotSuggester() {
 
   return (
     <>
-      <main className={`flex-1 ${printing ? "print:hidden" : ""}`}>
-        <header className="bg-plum pt-4 pb-5 text-white">
+      <main className={`flex-1 ${result ? "max-lg:pb-24" : ""} ${printing ? "print:hidden" : ""}`}>
+        <header className="bg-plum pt-4 pb-4 text-white">
           <div className="mx-auto max-w-7xl px-4">
             <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-2 lg:flex-row lg:items-start lg:gap-4">
-              <h1 className={`font-display text-xl font-extrabold lg:leading-12 ${result ? "max-sm:sr-only" : ""}`}>Gợi ý góc quay</h1>
+              <h1 className={`font-display text-xl font-extrabold lg:leading-12 ${result ? "max-lg:sr-only" : ""}`}>Gợi ý góc quay</h1>
               <label htmlFor="location" className="sr-only">
                 Địa điểm quay
               </label>
@@ -247,84 +254,63 @@ export function ShotSuggester() {
                 error={error}
                 sent={result?.location}
               />
-              <div className="flex gap-2">
+              {!result && (
                 <button
                   type="submit"
-                  className="h-12 flex-1 cursor-pointer rounded-lg bg-gold px-4 font-semibold whitespace-nowrap text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white lg:flex-none"
+                  className="h-12 cursor-pointer rounded-lg bg-gold px-4 font-semibold whitespace-nowrap text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white"
                 >
                   Gợi ý góc quay
                 </button>
-                {result && (
-                  <select
-                    aria-label="Loại địa điểm"
-                    value={result.placeType ?? "general"}
-                    onChange={(event) => changeType(event.target.value)}
-                    className="h-12 min-w-0 flex-1 cursor-pointer rounded-lg border border-white/50 bg-plum px-2 text-base focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white lg:flex-none"
-                  >
-                    {Object.entries(LABELS).map(([value, label]) => (
-                      <option key={value} value={value}>
-                        {label}
-                      </option>
-                    ))}
-                    <option value="general">Chung</option>
-                  </select>
-                )}
-              </div>
+              )}
             </form>
 
             {result && (
               <>
-                <div className="mt-4 flex flex-wrap items-end justify-between gap-x-4">
+                <div className="mt-3 flex flex-col gap-2 lg:flex-row lg:items-end lg:justify-between lg:gap-4">
                   <div className="min-w-0">
                     <p className="font-display text-2xl font-extrabold text-balance">{result.story}</p>
-                    <h2 className="text-sm break-words text-white/80">{result.location}</h2>
+                    <h2 className="sr-only">{result.location}</h2>
+                    <p className="text-sm text-white/80">
+                      Đã quay {shotCount}/{result.shots.length} · khoảng {result.shots.reduce((sum, shot) => sum + shot.seconds, 0)} giây
+                    </p>
                   </div>
-                  <p className="font-semibold text-gold">
-                    Đã quay {result.shots.filter((shot) => done.has(shot.id)).length}/{result.shots.length} · Tổng khoảng{" "}
-                    {result.shots.reduce((sum, shot) => sum + shot.seconds, 0)} giây
-                  </p>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <select
+                      aria-label="Loại địa điểm"
+                      value={result.placeType ?? "general"}
+                      onChange={(event) => changeType(event.target.value)}
+                      className="h-11 cursor-pointer rounded-full border border-white/50 bg-plum px-3 text-sm focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-gold max-w-40 min-w-0"
+                    >
+                      {Object.entries(LABELS).map(([value, label]) => (
+                        <option key={value} value={value}>
+                          {label}
+                        </option>
+                      ))}
+                      <option value="general">Chung</option>
+                    </select>
+                    <button ref={optionsRef} type="button" onClick={() => setChoosing(true)} className="h-11 cursor-pointer rounded-full border border-white/50 bg-plum px-3 text-sm focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-gold">
+                      Tùy chọn
+                    </button>
+                    {wide && (
+                      <button type="button" onClick={savePdf} className="h-11 cursor-pointer rounded-full border border-white/50 bg-plum px-3 text-sm focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-gold">
+                        Lưu PDF
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={startShooting}
+                      className="cursor-pointer rounded-xl bg-gold font-bold text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-plum max-lg:fixed max-lg:inset-x-4 max-lg:bottom-[max(1rem,env(safe-area-inset-bottom))] max-lg:z-20 max-lg:h-13 max-lg:text-lg max-lg:shadow-lg lg:h-12 lg:px-6"
+                    >
+                      Bắt đầu quay
+                    </button>
+                  </div>
                 </div>
-                <div className="mt-3 flex flex-wrap items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={startShooting}
-                    className="h-11 cursor-pointer rounded-lg bg-white px-5 font-semibold text-plum focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-gold"
-                  >
-                    Bắt đầu quay
-                  </button>
-                  <button
-                    type="button"
-                    onClick={savePdf}
-                    className="h-11 cursor-pointer rounded-lg border border-white/50 px-4 font-semibold focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-gold"
-                  >
-                    Lưu PDF
-                  </button>
-                  <fieldset className="flex rounded-lg border border-white/50 p-0.5">
-                    <legend className="sr-only">Người quay</legend>
-                    {(["solo", "duo"] as Crew[]).map((value) => (
-                      <label key={value} className="flex min-h-9 cursor-pointer items-center rounded-md px-3 text-sm has-checked:bg-white has-checked:font-semibold has-checked:text-ink has-focus-visible:outline-3 has-focus-visible:outline-gold">
-                        <input type="radio" name="crew" checked={crew === value} onChange={() => setCrew(value)} className="sr-only" />
-                        {value === "solo" ? "Một mình" : "Có người quay giúp"}
-                      </label>
-                    ))}
-                  </fieldset>
-                  <fieldset className="flex rounded-lg border border-white/50 p-0.5">
-                    <legend className="sr-only">Thứ tự quay</legend>
-                    {(["video", "easy"] as ShootOrder[]).map((value) => (
-                      <label key={value} className="flex min-h-9 cursor-pointer items-center rounded-md px-3 text-sm has-checked:bg-white has-checked:font-semibold has-checked:text-ink has-focus-visible:outline-3 has-focus-visible:outline-gold">
-                        <input type="radio" name="order" checked={order === value} onChange={() => setOrder(value)} className="sr-only" />
-                        {value === "video" ? "Theo video" : "Đỡ mất công"}
-                      </label>
-                    ))}
-                  </fieldset>
+                {wide && printing && <p className="mt-2 text-sm text-white/80">{PRINT_HINT}</p>}
+                <div aria-hidden="true" className="mt-3 flex gap-1">
+                  {result.shots.map((shot) => (
+                    <span key={shot.id} data-done={done.has(shot.id)} className="h-1.5 flex-1 rounded-full bg-white/20 data-[done=true]:bg-gold" />
+                  ))}
                 </div>
-                <p className="mt-2 text-sm text-white/80">Bấm “Lưu PDF” mà không thấy gì thì mở trang bằng Safari hoặc Chrome.</p>
-                {crew === "solo" && (
-                  <p className="mt-2 text-sm text-white/80">
-                    {result.shots.filter((shot) => needsStand(shot, crew)).length} cảnh cần chỗ kê máy. Ở nơi đông người, đừng để máy xa tầm mắt.
-                  </p>
-                )}
-                <StoryStrip shots={result.shots} done={done} selected={selectedId} filter={filter} onSelect={(shot) => select(shot, false)} onFilter={changeFilter} />
               </>
             )}
           </div>
@@ -332,7 +318,7 @@ export function ShotSuggester() {
 
         <div className="mx-auto max-w-7xl px-4 py-4">
           <p role="status" className="sr-only">
-            {result ? `Có ${shots.length} gợi ý ${result.placeType ? "" : "chung "}cho ${result.location}` : ""}
+            {result ? `Có ${result.shots.length} gợi ý ${result.placeType ? "" : "chung "}cho ${result.location}` : ""}
           </p>
           {result ? (
             <section aria-label="Câu chuyện 9 shot">
@@ -341,27 +327,35 @@ export function ShotSuggester() {
                   Chưa nhận ra loại địa điểm, đây là gợi ý chung. Bạn chọn loại ở trên nhé.
                 </p>
               )}
-              <p className="text-sm text-muted">
-                Dữ liệu mẫu, chưa phải gợi ý riêng cho địa điểm này. Hình vẽ minh họa, không phải ảnh của địa điểm. Quay và dựng theo số cảnh. Dấu “Đã quay” được lưu trên máy này.
-              </p>
-              <div className="mt-4 lg:grid lg:grid-cols-[420px_minmax(0,1fr)] lg:items-start lg:gap-8">
+              <div className="lg:grid lg:grid-cols-[420px_minmax(0,1fr)] lg:items-start lg:gap-8">
                 <div ref={listRef} className="flex flex-col gap-2">
-                  {groups.map((group) => {
-                    const rowsShown = visibleShots(group.shots, filter);
-                    if (!rowsShown.length) return null;
-                    return (
-                      <div key={group.title ?? "video"} className="flex flex-col gap-2">
-                        {group.title && <h3 className="mt-2 font-semibold text-plum">{group.title}</h3>}
-                        <ol aria-label={group.title ?? "Danh sách cảnh"} className="flex flex-col gap-2">
-                          {rowsShown.map(row)}
-                        </ol>
-                      </div>
-                    );
-                  })}
+                  {groups.map((group) => (
+                    <div key={group.title ?? "video"} className="flex flex-col gap-2">
+                      {group.title && <h3 className="mt-2 font-semibold text-plum">{group.title}</h3>}
+                      <ol aria-label={group.title ?? "Danh sách cảnh"} className="flex flex-col gap-2">
+                        {group.shots.map(row)}
+                      </ol>
+                    </div>
+                  ))}
                 </div>
                 {wide && <div key={selected?.id} className="sticky top-4 max-h-[calc(100dvh-2rem)] overflow-y-auto p-1">{detail}</div>}
               </div>
               {result.photoQuery && <ReferencePhotos query={result.photoQuery} />}
+              <p className="mt-6 text-sm text-muted">
+                Dữ liệu mẫu, chưa phải gợi ý riêng cho địa điểm này. Hình vẽ minh họa, không phải ảnh của địa điểm. Quay và dựng theo số cảnh. Dấu “Đã quay” được lưu trên máy này.
+              </p>
+              {choosing && (
+                <OptionsSheet crew={crew} onCrew={setCrew} order={order} onOrder={setOrder} guides={guides} onGuides={() => setGuides(!guides)} onClose={closeOptions}>
+                  {!wide && (
+                    <>
+                      <button type="button" onClick={savePdf} className="mt-4 h-12 w-full cursor-pointer rounded-lg border-2 border-plum font-semibold text-plum focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-plum">
+                        Lưu PDF
+                      </button>
+                      {printing && <p className="mt-2 text-sm text-muted">{PRINT_HINT}</p>}
+                    </>
+                  )}
+                </OptionsSheet>
+              )}
               {shooting && selected && (
                 <ShootMode
                   shots={result.shots}
@@ -380,6 +374,12 @@ export function ShotSuggester() {
           ) : (
             <p className="text-muted">Tìm nơi bạn sắp quay để nhận câu chuyện 9 shot, ví dụ “Chợ Bến Thành” hoặc “bãi biển”.</p>
           )}
+          <p className="mt-4 text-xs text-muted">
+            Dữ liệu địa điểm ©{" "}
+            <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="underline">
+              OpenStreetMap
+            </a>
+          </p>
         </div>
       </main>
       {printing && result && (

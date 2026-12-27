@@ -1,10 +1,10 @@
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { ShotSuggester } from "./shot-suggester";
 
-const fetchMock = vi.fn(async (url: string) => {
-  if (url.includes("photon"))
-    return Response.json({ features: [{ properties: { name: "Chợ Bến Thành", osm_key: "amenity", osm_value: "marketplace", city: "TP HCM" } }] });
+const fetchMock = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>(async (url) => {
+  if (url.includes("nominatim"))
+    return Response.json([{ name: "Chợ Bến Thành", category: "amenity", type: "marketplace", address: { city: "TP HCM" } }]);
   return Response.json({ query: { pages: { 1: { index: 1, title: "File:Cho.jpg", imageinfo: [{ thumburl: "https://upload.wikimedia.org/c.jpg", descriptionurl: "https://commons.wikimedia.org/wiki/File:Cho.jpg" }] } } } });
 });
 
@@ -69,10 +69,15 @@ const input = () => screen.getByLabelText("Địa điểm quay");
 const typeSelect = () => screen.getByLabelText("Loại địa điểm") as HTMLSelectElement;
 const chooseType = (value: string) => fireEvent.change(typeSelect(), { target: { value } });
 const type = (value: string) => fireEvent.change(input(), { target: { value } });
+const searchButton = () => screen.getByRole("button", { name: "Tìm địa điểm" }) as HTMLButtonElement;
+const findPlace = (value: string) => {
+  type(value);
+  fireEvent.click(searchButton());
+};
 
 test("chọn địa điểm bằng bàn phím thì có gợi ý đúng loại và ảnh", async () => {
   render(<ShotSuggester />);
-  type("Chợ Bến");
+  findPlace("Chợ Bến");
   await screen.findByRole("option");
   fireEvent.keyDown(input(), { key: "ArrowDown" });
   fireEvent.keyDown(input(), { key: "Enter" });
@@ -101,7 +106,7 @@ test("đổi loại và lọc theo chủ thể", () => {
 test("mất mạng thì báo, vẫn gửi tay được", async () => {
   fetchMock.mockRejectedValueOnce(new TypeError("offline"));
   render(<ShotSuggester />);
-  type("bãi biển");
+  findPlace("bãi biển");
   expect(await screen.findByText(/Không tìm được địa điểm/)).toBeTruthy();
   fireEvent.submit(input().closest("form")!);
   expect(screen.getAllByRole("listitem")).toHaveLength(9);
@@ -109,7 +114,7 @@ test("mất mạng thì báo, vẫn gửi tay được", async () => {
 
 test("gửi lại địa điểm vừa chọn thì giữ loại, ảnh và chỉ tìm ảnh theo tên", async () => {
   render(<ShotSuggester />);
-  type("Chợ Bến");
+  findPlace("Chợ Bến");
   fireEvent.click(await screen.findByRole("option"));
   await screen.findByAltText("Cho");
   chooseType("landmark");
@@ -123,7 +128,7 @@ test("gửi lại địa điểm vừa chọn thì giữ loại, ảnh và chỉ
 test("rời ô nhập không làm mất thông báo (nút gửi không bị nhảy)", async () => {
   fetchMock.mockRejectedValueOnce(new TypeError("offline"));
   render(<ShotSuggester />);
-  type("bãi biển");
+  findPlace("bãi biển");
   await screen.findByText(/Không tìm được địa điểm/);
   fireEvent.blur(input());
   expect(screen.getByText(/Không tìm được địa điểm/)).toBeTruthy();
@@ -333,9 +338,49 @@ test("đóng chế độ quay thì focus về đúng cảnh đang xem", async ()
   await vi.waitFor(() => expect(document.activeElement?.textContent).toMatch(/^3\./));
 });
 
-test("dòng Đang tìm không biến mất khi rời ô nhập, để nút gửi không nhảy", () => {
+test("dòng Đang tìm không biến mất khi rời ô nhập, và nút tìm bị khóa", () => {
+  fetchMock.mockImplementationOnce(() => new Promise<Response>(() => {}));
   render(<ShotSuggester />);
-  type("bãi biển");
+  findPlace("bãi biển");
   fireEvent.blur(input());
   expect(screen.getByText("Đang tìm…")).toBeTruthy();
+  expect(searchButton().disabled).toBe(true);
+});
+
+test("gõ mà không bấm nút thì không gọi ra ngoài", async () => {
+  vi.useFakeTimers();
+  render(<ShotSuggester />);
+  type("Chợ Bến Thành");
+  await vi.advanceTimersByTimeAsync(2000);
+  expect(fetchMock).not.toHaveBeenCalled();
+  vi.useRealTimers();
+});
+
+test("ít hơn 3 ký tự thì nhắc, không gọi", () => {
+  render(<ShotSuggester />);
+  findPlace("ab");
+  expect(screen.getByText("Gõ ít nhất 3 ký tự để tìm địa điểm.")).toBeTruthy();
+  expect(fetchMock).not.toHaveBeenCalled();
+});
+
+test("sửa chữ thì danh sách cũ ẩn đi", async () => {
+  render(<ShotSuggester />);
+  findPlace("Chợ Bến");
+  await screen.findByRole("option");
+  type("Chợ Bến T");
+  expect(screen.queryByRole("option")).toBeNull();
+});
+
+test("quá 10 giây thì báo không tìm được", async () => {
+  vi.useFakeTimers();
+  fetchMock.mockImplementationOnce(
+    (_url: string, init?: RequestInit) =>
+      new Promise<Response>((_, reject) => init?.signal?.addEventListener("abort", () => reject(new Error("aborted")))),
+  );
+  render(<ShotSuggester />);
+  findPlace("bãi biển");
+  await act(() => vi.advanceTimersByTimeAsync(10_000));
+  expect(screen.getByText(/Không tìm được địa điểm/)).toBeTruthy();
+  expect(searchButton().disabled).toBe(false);
+  vi.useRealTimers();
 });

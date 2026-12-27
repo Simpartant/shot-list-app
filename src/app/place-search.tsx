@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useState, type KeyboardEvent, type RefObject } from "react";
-import { searchPlaces, type Place } from "@/lib/places/search";
+import { useEffect, useRef, useState, type KeyboardEvent, type RefObject } from "react";
+import { createPlaceSearch, type Place } from "@/lib/places/search";
 import { LABELS } from "@/lib/shots/suggestions";
+
+const TIMEOUT_MS = 10_000;
 
 type Props = {
   value: string;
@@ -14,33 +16,52 @@ type Props = {
 };
 
 export function PlaceSearch({ value, onChange, onPick, inputRef, error, sent }: Props) {
-  const [query, setQuery] = useState("");
+  const [searchPlaces] = useState(createPlaceSearch);
   const [found, setFound] = useState<{ query: string; places: Place[]; failed: boolean } | null>(null);
+  const [searching, setSearching] = useState(false);
+  const [tooShort, setTooShort] = useState(false);
   const [active, setActive] = useState(-1);
   const [open, setOpen] = useState(false);
+  const request = useRef<AbortController>(null);
 
-  const wanted = query.trim();
-  const current = wanted.length >= 3 && found?.query === wanted ? found : null;
+  const wanted = value.trim();
+  const current = found?.query === wanted ? found : null;
   const places = open ? (current?.places ?? []) : [];
 
-  useEffect(() => {
+  useEffect(() => () => request.current?.abort(), []);
+
+  function cancel() {
+    request.current?.abort();
+    request.current = null;
+    setSearching(false);
+  }
+
+  async function search() {
+    inputRef.current?.focus();
+    cancel();
+    setActive(-1);
+    setFound(null);
+    setTooShort(wanted.length < 3);
     if (wanted.length < 3) return;
     const controller = new AbortController();
-    const timer = setTimeout(async () => {
-      try {
-        setFound({ query: wanted, places: await searchPlaces(wanted, controller.signal), failed: false });
-      } catch {
-        if (!controller.signal.aborted) setFound({ query: wanted, places: [], failed: true });
-      }
-    }, 350);
-    return () => {
-      clearTimeout(timer);
-      controller.abort();
-    };
-  }, [wanted]);
+    request.current = controller;
+    const timeout = setTimeout(() => controller.abort(), TIMEOUT_MS);
+    setSearching(true);
+    setOpen(true);
+    let result: { places: Place[]; failed: boolean };
+    try {
+      result = { places: await searchPlaces(wanted, controller.signal), failed: false };
+    } catch {
+      result = { places: [], failed: true };
+    }
+    clearTimeout(timeout);
+    if (request.current !== controller) return;
+    setFound({ query: wanted, ...result });
+    setSearching(false);
+  }
 
   function pick(place: Place) {
-    setQuery("");
+    setFound(null);
     setOpen(false);
     onPick(place);
   }
@@ -55,7 +76,10 @@ export function PlaceSearch({ value, onChange, onPick, inputRef, error, sent }: 
       if (places[active]) {
         event.preventDefault();
         pick(places[active]);
-      } else setOpen(false);
+      } else {
+        cancel();
+        setOpen(false);
+      }
       return;
     }
     if (!places.length || (event.key !== "ArrowDown" && event.key !== "ArrowUp")) return;
@@ -66,32 +90,43 @@ export function PlaceSearch({ value, onChange, onPick, inputRef, error, sent }: 
 
   return (
     <div className="relative min-w-0 lg:max-w-xl lg:flex-1">
-      <input
-        ref={inputRef}
-        id="location"
-        role="combobox"
-        aria-expanded={places.length > 0}
-        aria-controls="place-options"
-        aria-autocomplete="list"
-        aria-activedescendant={places[active] ? `place-${active}` : undefined}
-        value={value}
-        onChange={(event) => {
-          setQuery(event.target.value);
-          setActive(-1);
-          setOpen(true);
-          onChange(event.target.value);
-        }}
-        onKeyDown={handleKeyDown}
-        onBlur={() => setOpen(false)}
-        onFocus={() => setOpen(true)}
-        maxLength={100}
-        placeholder="Ví dụ: Chợ Bến Thành"
-        autoComplete="off"
-        enterKeyHint="search"
-        aria-invalid={error ? true : undefined}
-        aria-describedby={error ? "location-error location-note" : "location-note"}
-        className="h-12 w-full rounded-lg bg-white px-3 text-base text-ink placeholder:text-muted focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white"
-      />
+      <div className="flex gap-2">
+        <input
+          ref={inputRef}
+          id="location"
+          role="combobox"
+          aria-expanded={places.length > 0}
+          aria-controls="place-options"
+          aria-autocomplete="none"
+          aria-activedescendant={places[active] ? `place-${active}` : undefined}
+          value={value}
+          onChange={(event) => {
+            cancel();
+            setTooShort(false);
+            setActive(-1);
+            setOpen(false);
+            onChange(event.target.value);
+          }}
+          onKeyDown={handleKeyDown}
+          onBlur={() => setOpen(false)}
+          onFocus={() => setOpen(true)}
+          maxLength={100}
+          placeholder="Ví dụ: Chợ Bến Thành"
+          autoComplete="off"
+          enterKeyHint="go"
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? "location-error location-note" : "location-note"}
+          className="h-12 min-w-0 flex-1 rounded-lg bg-white px-3 text-base text-ink placeholder:text-muted focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white"
+        />
+        <button
+          type="button"
+          onClick={search}
+          disabled={searching}
+          className="h-12 shrink-0 cursor-pointer rounded-lg border border-white/70 px-3 text-sm font-semibold whitespace-nowrap focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-wait disabled:opacity-60"
+        >
+          Tìm địa điểm
+        </button>
+      </div>
       <ul
         id="place-options"
         role="listbox"
@@ -121,18 +156,19 @@ export function PlaceSearch({ value, onChange, onPick, inputRef, error, sent }: 
           {error}
         </p>
       )}
-      {wanted.length >= 3 && !current && wanted !== sent && (
-        <p className="mt-2 text-sm">
-          Đang tìm…
+      {tooShort && (
+        <p role="status" className="mt-2 text-sm">
+          Gõ ít nhất 3 ký tự để tìm địa điểm.
         </p>
       )}
+      {searching && <p className="mt-2 text-sm">Đang tìm…</p>}
       {current && !current.places.length && wanted !== sent && (
         <p role="status" className="mt-2 text-sm">
           {current.failed ? "Không tìm được địa điểm lúc này." : "Không thấy địa điểm nào."} Bạn vẫn có thể bấm “Gợi ý góc quay”.
         </p>
       )}
       <p id="location-note" className="mt-1 text-xs text-white/80">
-        Chữ bạn gõ được gửi tới Photon để tìm địa điểm. Dữ liệu ©{" "}
+        Khi bấm Tìm địa điểm, chữ bạn gõ được gửi tới Nominatim. Dữ liệu ©{" "}
         <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="underline">
           OpenStreetMap
         </a>

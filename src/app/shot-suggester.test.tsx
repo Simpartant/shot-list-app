@@ -66,17 +66,20 @@ test("chỉ đọc một dòng trạng thái ngắn, không đọc cả danh sá
   expect(status.querySelector("li")).toBeNull();
 });
 
-const type = (value: string) => fireEvent.change(screen.getByRole("combobox"), { target: { value } });
+const input = () => screen.getByLabelText("Địa điểm quay");
+const typeSelect = () => screen.getByLabelText("Loại địa điểm") as HTMLSelectElement;
+const chooseType = (value: string) => fireEvent.change(typeSelect(), { target: { value } });
+const type = (value: string) => fireEvent.change(input(), { target: { value } });
 
 test("chọn địa điểm bằng bàn phím thì có gợi ý đúng loại và ảnh", async () => {
   render(<ShotSuggester />);
   type("Chợ Bến");
   await screen.findByRole("option");
-  fireEvent.keyDown(screen.getByRole("combobox"), { key: "ArrowDown" });
-  fireEvent.keyDown(screen.getByRole("combobox"), { key: "Enter" });
+  fireEvent.keyDown(input(), { key: "ArrowDown" });
+  fireEvent.keyDown(input(), { key: "Enter" });
   expect(screen.getByRole("heading", { level: 2 }).textContent).toBe("Chợ Bến Thành");
-  expect(screen.getByRole("button", { name: "Chợ" }).getAttribute("aria-pressed")).toBe("true");
-  expect(screen.queryByRole("option")).toBeNull();
+  expect(typeSelect().value).toBe("market");
+  expect(screen.queryByRole("listbox")).toBeNull();
   expect(await screen.findByAltText("Cho")).toBeTruthy();
 });
 
@@ -89,8 +92,8 @@ test("gõ tay rồi gửi thì không gọi ảnh", () => {
 test("đổi loại và lọc theo chủ thể", () => {
   render(<ShotSuggester />);
   submit("sân bay");
-  fireEvent.click(screen.getByRole("button", { name: "Chợ" }));
-  expect(screen.getByText("Rổ cà chua đầy màu")).toBeTruthy();
+  chooseType("market");
+  expect(screen.getByText(/Rổ cà chua đầy màu/)).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "Cận" }));
   expect(screen.getAllByRole("listitem")).toHaveLength(2);
   expect(screen.getByRole("status").textContent).toBe("Có 2 gợi ý cho sân bay");
@@ -101,7 +104,7 @@ test("mất mạng thì báo, vẫn gửi tay được", async () => {
   render(<ShotSuggester />);
   type("bãi biển");
   expect(await screen.findByText(/Không tìm được địa điểm/)).toBeTruthy();
-  fireEvent.submit(screen.getByRole("combobox").closest("form")!);
+  fireEvent.submit(input().closest("form")!);
   expect(screen.getAllByRole("listitem")).toHaveLength(9);
 });
 
@@ -110,9 +113,9 @@ test("gửi lại địa điểm vừa chọn thì giữ loại, ảnh và chỉ
   type("Chợ Bến");
   fireEvent.click(await screen.findByRole("option"));
   await screen.findByAltText("Cho");
-  fireEvent.click(screen.getByRole("button", { name: "Công trình" }));
-  fireEvent.submit(screen.getByRole("combobox").closest("form")!);
-  expect(screen.getByRole("button", { name: "Công trình" }).getAttribute("aria-pressed")).toBe("true");
+  chooseType("landmark");
+  fireEvent.submit(input().closest("form")!);
+  expect(typeSelect().value).toBe("landmark");
   expect(screen.getByAltText("Cho")).toBeTruthy();
   const url = new URL(fetchMock.mock.calls.at(-1)![0]);
   expect(url.searchParams.get("gsrsearch")).toBe("Chợ Bến Thành filetype:bitmap");
@@ -123,7 +126,7 @@ test("rời ô nhập không làm mất thông báo (nút gửi không bị nh�
   render(<ShotSuggester />);
   type("bãi biển");
   await screen.findByText(/Không tìm được địa điểm/);
-  fireEvent.blur(screen.getByRole("combobox"));
+  fireEvent.blur(input());
   expect(screen.getByText(/Không tìm được địa điểm/)).toBeTruthy();
 });
 
@@ -157,13 +160,13 @@ test("trình duyệt không cho lưu vẫn đánh dấu được", () => {
 test("mở lại địa điểm thì giữ loại đã tự chọn cùng dấu đã quay", () => {
   const first = render(<ShotSuggester />);
   submit("Bến Thành");
-  fireEvent.click(screen.getByRole("button", { name: "Chợ" }));
+  chooseType("market");
   fireEvent.click(shotBox(2));
   first.unmount();
 
   render(<ShotSuggester />);
   submit("Bến Thành");
-  expect(screen.getByRole("button", { name: "Chợ" }).getAttribute("aria-pressed")).toBe("true");
+  expect(typeSelect().value).toBe("market");
   expect(shotBox(2).checked).toBe(true);
 });
 
@@ -192,10 +195,57 @@ test("bấm tên bố cục thì mở giải thích, bấm lại thì đóng", (
 test("công tắc lưới phủ mọi hình rồi gỡ đi", () => {
   render(<ShotSuggester />);
   submit("bãi biển");
-  const toggle = screen.getByRole("button", { name: "Hiện lưới một phần ba" });
+  const toggle = screen.getByRole("button", { name: "Lưới một phần ba trên mọi hình" });
   expect(screen.queryAllByTestId("thirds-grid")).toHaveLength(0);
   fireEvent.click(toggle);
-  expect(screen.getAllByTestId("thirds-grid")).toHaveLength(9);
+  expect(screen.getAllByTestId("thirds-grid")).toHaveLength(10);
   fireEvent.click(toggle);
   expect(screen.queryAllByTestId("thirds-grid")).toHaveLength(0);
+});
+
+const heading = () => screen.getByRole("heading", { level: 3, name: /^\d\./ }).textContent;
+
+test("đánh dấu cảnh đang xem không làm nhảy sang cảnh khác", () => {
+  render(<ShotSuggester />);
+  submit("bãi biển");
+  expect(heading()).toMatch(/^1\./);
+  fireEvent.click(screen.getByRole("button", { name: "Đánh dấu đã quay" }));
+  expect(heading()).toMatch(/^1\./);
+  expect(shotBox(1).checked).toBe(true);
+});
+
+test("mở lại thì chọn cảnh chưa quay đầu tiên; bấm đoạn trên thanh thì đổi cảnh", () => {
+  localStorage.setItem("shot-done:bãi biển", JSON.stringify(["beach-1"]));
+  render(<ShotSuggester />);
+  submit("bãi biển");
+  expect(heading()).toMatch(/^2\./);
+  fireEvent.click(screen.getByRole("button", { name: /^Cảnh 7:/ }));
+  expect(heading()).toMatch(/^7\./);
+});
+
+test("lọc thì chọn cảnh đầu nhóm; bấm đoạn ngoài nhóm thì bỏ lọc", () => {
+  render(<ShotSuggester />);
+  submit("bãi biển");
+  fireEvent.click(screen.getByRole("button", { name: "Cận" }));
+  expect(heading()).toMatch(/^7\./);
+  expect(screen.getAllByRole("listitem")).toHaveLength(2);
+  fireEvent.click(screen.getByRole("button", { name: /^Cảnh 1:/ }));
+  expect(screen.getAllByRole("listitem")).toHaveLength(9);
+  expect(heading()).toMatch(/^1\./);
+});
+
+test("tự chọn loại Chung thì không còn báo chưa nhận ra", () => {
+  render(<ShotSuggester />);
+  submit("sân bay");
+  chooseType("market");
+  chooseType("general");
+  expect(screen.queryByText(/Chưa nhận ra/)).toBeNull();
+});
+
+test("màn rộng: chi tiết nằm ngoài danh sách và chỉ có một bản", () => {
+  vi.stubGlobal("matchMedia", (query: string) => ({ matches: query.includes("min-width"), addEventListener() {}, removeEventListener() {} }));
+  render(<ShotSuggester />);
+  submit("bãi biển");
+  expect(screen.getAllByRole("article")).toHaveLength(1);
+  expect(screen.getByRole("list", { name: "Danh sách cảnh" }).contains(screen.getByRole("article"))).toBe(false);
 });

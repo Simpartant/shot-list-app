@@ -39,18 +39,18 @@ export function CompositionNote({ id, note }: { id: CompositionId; note: string 
         aria-expanded={open}
         aria-controls={open ? panel : undefined}
         onClick={() => setOpen(!open)}
-        className="min-h-11 text-left font-semibold text-pencil underline underline-offset-4 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-pencil"
+        className="min-h-11 text-left font-semibold text-plum underline underline-offset-4 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-plum"
       >
         Bố cục: {name}
       </button>
       <p className="-mt-2 text-muted">{note}</p>
       {open && (
-        <div id={panel} className="mt-2 rounded-md border-2 border-pencil bg-wash p-3">
-          <svg viewBox="0 0 96 54" aria-hidden="true" className="aspect-video w-32 rounded border border-pencil bg-white text-ink">
+        <div id={panel} className="mt-2 rounded-lg border-2 border-plum bg-white p-3">
+          <svg viewBox="0 0 96 54" aria-hidden="true" className="aspect-video w-32 rounded border border-plum bg-white text-ink">
             {DIAGRAMS[id]}
           </svg>
           <p className="mt-2">{what}</p>
-          <p className="mt-2 text-xs font-bold text-pencil">Cách làm trên điện thoại</p>
+          <p className="mt-2 text-xs font-bold text-muted">Cách làm trên điện thoại</p>
           <p>{how}</p>
         </div>
       )}

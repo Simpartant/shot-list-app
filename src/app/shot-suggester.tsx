@@ -8,6 +8,7 @@ import { sections } from "@/lib/shots/order";
 import { LABELS, suggestShots, type Shot, type ShotId, type Suggestion } from "@/lib/shots/suggestions";
 import { needsStand } from "@/lib/shots/shooting";
 import { defaultShot, GROUP_BG } from "@/lib/shots/view";
+import { Choice } from "./choice";
 import { CompositionOverlay } from "./composition-guide";
 import { OptionsSheet } from "./options-sheet";
 import { PlaceSearch } from "./place-search";
@@ -329,6 +330,9 @@ export function ShotSuggester() {
               )}
               <div className="lg:grid lg:grid-cols-[420px_minmax(0,1fr)] lg:items-start lg:gap-8">
                 <div ref={listRef} className="flex flex-col gap-2">
+                  <div className="mb-1">
+                    <Choice name="order" legend="Thứ tự quay" options={[["video", "Theo video"], ["easy", "Đỡ mất công"]]} value={order} onChange={setOrder} />
+                  </div>
                   {groups.map((group) => (
                     <div key={group.title ?? "video"} className="flex flex-col gap-2">
                       {group.title && <h3 className="mt-2 font-semibold text-plum">{group.title}</h3>}
@@ -345,7 +349,7 @@ export function ShotSuggester() {
                 Dữ liệu mẫu, chưa phải gợi ý riêng cho địa điểm này. Hình vẽ minh họa, không phải ảnh của địa điểm. Quay và dựng theo số cảnh. Dấu “Đã quay” được lưu trên máy này.
               </p>
               {choosing && (
-                <OptionsSheet crew={crew} onCrew={setCrew} order={order} onOrder={setOrder} guides={guides} onGuides={() => setGuides(!guides)} onClose={closeOptions}>
+                <OptionsSheet crew={crew} onCrew={setCrew} guides={guides} onGuides={() => setGuides(!guides)} onClose={closeOptions}>
                   {!wide && (
                     <>
                       <button type="button" onClick={savePdf} className="mt-4 h-12 w-full cursor-pointer rounded-lg border-2 border-plum font-semibold text-plum focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-plum">

@@ -276,7 +276,15 @@ test("có kết quả thì bỏ nút Gợi ý góc quay, không còn nút lọc 
   submit("bãi biển");
   expect(screen.queryByRole("button", { name: "Gợi ý góc quay" })).toBeNull();
   expect(screen.queryByRole("button", { name: "Cận" })).toBeNull();
-  expect(screen.queryByRole("radio")).toBeNull();
+  expect(screen.queryByRole("radio", { name: "Một mình" })).toBeNull();
+});
+
+test("thứ tự quay nằm ngay trên danh sách, không nằm trong Tùy chọn", () => {
+  render(<ShotSuggester />);
+  submit("bãi biển");
+  expect(screen.getByRole("radio", { name: "Theo video" })).toBeTruthy();
+  openOptions();
+  expect(within(screen.getByRole("dialog")).queryByRole("radio", { name: "Đỡ mất công" })).toBeNull();
 });
 
 test("đóng Tùy chọn thì focus về nút Tùy chọn", () => {
@@ -600,13 +608,12 @@ const titles = () => within(screen.getByRole("main")).getAllByRole("listitem").m
 test("đỡ mất công đổi thứ tự danh sách, giữ số cảnh và nhớ lựa chọn", () => {
   render(<ShotSuggester />);
   submit("chợ");
-  choose("Đỡ mất công");
+  fireEvent.click(screen.getByLabelText("Đỡ mất công"));
   expect(titles()).toEqual(["1", "2", "5", "6", "3", "4", "9", "7", "8"]);
   expect(screen.getByRole("list", { name: "Kê máy hoặc có bạn trong khung" })).toBeTruthy();
   cleanup();
   render(<ShotSuggester />);
   submit("chợ");
-  openOptions();
   expect((screen.getByLabelText("Đỡ mất công") as HTMLInputElement).checked).toBe(true);
   fireEvent.click(screen.getByLabelText("Theo video"));
   expect(titles()).toEqual(["1", "2", "3", "4", "5", "6", "7", "8", "9"]);
@@ -615,7 +622,7 @@ test("đỡ mất công đổi thứ tự danh sách, giữ số cảnh và nh�
 test("chế độ quay và bản PDF đi theo thứ tự đỡ mất công", () => {
   render(<ShotSuggester />);
   submit("chợ");
-  choose("Đỡ mất công");
+  fireEvent.click(screen.getByLabelText("Đỡ mất công"));
   const { sheet } = savePdf();
   expect(within(sheet).getAllByRole("heading", { level: 2, hidden: true }).map((h) => h.textContent![0]).join("")).toBe("125634978");
   expect(sheet.textContent).toContain("Cầm tay: cận cảnh");

@@ -521,3 +521,43 @@ test.each([
   expect(enter()).toBe(true);
   expect(shotsShown()).toBeNull();
 });
+
+function savePdf() {
+  const printed: string[] = [];
+  const print = vi.fn(() => printed.push(screen.getByTestId("print-sheet").textContent!));
+  vi.stubGlobal("print", print);
+  fireEvent.click(screen.getByRole("button", { name: "Lưu PDF" }));
+  return { print, sheet: screen.getByTestId("print-sheet"), printed };
+}
+
+test("lưu PDF in đủ 9 cảnh dù đang lọc nhóm cận", () => {
+  render(<ShotSuggester />);
+  submit("bãi biển");
+  expect(screen.queryByTestId("print-sheet")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Cận" }));
+  const { print, sheet, printed } = savePdf();
+  expect(print).toHaveBeenCalledTimes(1);
+  expect(within(sheet).getAllByRole("article", { hidden: true })).toHaveLength(9);
+  expect(printed[0]).toContain("bãi biển");
+  expect(printed[0]).toContain("Một mình");
+  expect(within(sheet).queryAllByRole("button", { hidden: true })).toHaveLength(0);
+  expect(within(sheet).queryAllByTestId("composition-overlay")).toHaveLength(0);
+});
+
+test("bản PDF theo chế độ người quay và đường bố cục đang bật", () => {
+  render(<ShotSuggester />);
+  submit("bãi biển");
+  fireEvent.click(screen.getByLabelText("Có người quay giúp"));
+  fireEvent.click(screen.getByRole("button", { name: "Đường bố cục trên mọi hình" }));
+  const { sheet } = savePdf();
+  expect(sheet.textContent).toContain("Có người quay giúp");
+  expect(within(sheet).getAllByTestId("composition-overlay")).toHaveLength(9);
+});
+
+test("đổi địa điểm thì bỏ bản in cũ", () => {
+  render(<ShotSuggester />);
+  submit("bãi biển");
+  savePdf();
+  submit("chợ Bến Thành");
+  expect(screen.queryByTestId("print-sheet")).toBeNull();
+});

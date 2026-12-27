@@ -31,3 +31,14 @@ body {
   background: var(--color-plum);
   color: #fff;
 }
+
+@page {
+  size: A4;
+  margin: 12mm;
+}
+
+@media print {
+  body {
+    background: #fff;
+  }
+}

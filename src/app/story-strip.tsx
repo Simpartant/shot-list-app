@@ -11,6 +11,12 @@ const GROUPS: [Group, string, string][] = [
 const color = Object.fromEntries(GROUPS.map(([group, , bg]) => [group, bg])) as Record<Group, string>;
 const focus = "focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white";
 
+const Icon = ({ d }: { d: string }) => (
+  <svg aria-hidden="true" viewBox="0 0 12 12" className="size-3" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d={d} />
+  </svg>
+);
+
 type Props = {
   shots: Shot[];
   done: ReadonlySet<ShotId>;
@@ -36,7 +42,7 @@ export function StoryStrip({ shots, done, selected, filter, onSelect, onFilter }
             className={`${color[shot.group]} ${focus} flex h-11 min-w-6 basis-0 cursor-pointer flex-col items-center justify-center rounded text-sm leading-none font-semibold text-ink aria-[current]:ring-3 aria-[current]:ring-ink aria-[current]:ring-inset`}
           >
             {i + 1}
-            {done.has(shot.id) && <span aria-hidden="true">✓</span>}
+            {done.has(shot.id) && <Icon d="M2 6.5l2.5 2.5L10 3.5" />}
           </button>
         ))}
       </div>
@@ -51,7 +57,7 @@ export function StoryStrip({ shots, done, selected, filter, onSelect, onFilter }
           >
             <span aria-hidden="true" className={`${bg} size-2.5 rounded-sm`} />
             {label}
-            {filter === group && <span aria-hidden="true">✕</span>}
+            {filter === group && <Icon d="M3 3l6 6M9 3l-6 6" />}
           </button>
         ))}
       </div>

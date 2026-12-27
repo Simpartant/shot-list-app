@@ -49,7 +49,7 @@ export function ShotSuggester() {
   useLayoutEffect(() => {
     if (!jump) return;
     rows.current.get(jump.id)?.scrollIntoView?.({ block: isWide() ? "nearest" : "start" });
-    if (jump.focus) headingRef.current?.focus({ preventScroll: true });
+    if (jump.focus) headingRef.current?.focus();
   }, [jump]);
 
   function reset(next: Result) {
@@ -139,6 +139,7 @@ export function ShotSuggester() {
               onPick={handlePick}
               inputRef={inputRef}
               error={error}
+              sent={result?.location}
             />
             <div className="flex gap-2">
               <button
@@ -167,9 +168,11 @@ export function ShotSuggester() {
 
           {result && (
             <>
-              <h2 className="mt-4 text-sm break-words text-white/80">{result.location}</h2>
-              <div className="flex flex-wrap items-end justify-between gap-x-4">
-                <p className="font-display text-2xl font-extrabold text-balance">{result.story}</p>
+              <div className="mt-4 flex flex-wrap items-end justify-between gap-x-4">
+                <div className="min-w-0">
+                  <p className="font-display text-2xl font-extrabold text-balance">{result.story}</p>
+                  <h2 className="text-sm break-words text-white/80">{result.location}</h2>
+                </div>
                 <p className="font-semibold text-gold">
                   Đã quay {result.shots.filter((shot) => done.has(shot.id)).length}/{result.shots.length} · Tổng khoảng{" "}
                   {result.shots.reduce((sum, shot) => sum + shot.seconds, 0)} giây
@@ -215,7 +218,7 @@ export function ShotSuggester() {
                           onClick={(event) => select(shot, event.detail === 0)}
                           className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 rounded-lg text-left focus-visible:outline-3 focus-visible:outline-plum"
                         >
-                          <span className="relative block w-24 shrink-0 overflow-hidden rounded-md sm:w-26">
+                          <span className={`relative block w-24 shrink-0 overflow-hidden rounded-md sm:w-26 ${current ? "max-lg:hidden" : ""}`}>
                             <ShotFrame id={shot.id} />
                             {grid && <ThirdsGrid />}
                           </span>
@@ -223,7 +226,7 @@ export function ShotSuggester() {
                             <span className="block font-semibold">
                               {number(shot)}. {shot.title}
                             </span>
-                            <span className="block text-xs text-muted">
+                            <span className="block text-[13px] text-ink/80">
                               {shot.size} · {shot.angle} · {shot.seconds} giây
                             </span>
                           </span>

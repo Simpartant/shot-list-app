@@ -10,9 +10,11 @@ type Props = {
   onPick: (place: Place) => void;
   inputRef: RefObject<HTMLInputElement | null>;
   error: string;
+  /** Địa điểm vừa gửi: đã có kết quả thì thôi báo không tìm được. */
+  sent?: string;
 };
 
-export function PlaceSearch({ value, onChange, onPick, inputRef, error }: Props) {
+export function PlaceSearch({ value, onChange, onPick, inputRef, error, sent }: Props) {
   // Chỉ tìm khi người dùng đang gõ, không tìm lại sau khi đã chọn hoặc gửi.
   const [query, setQuery] = useState("");
   const [found, setFound] = useState<{ query: string; places: Place[]; failed: boolean } | null>(null);
@@ -128,7 +130,7 @@ export function PlaceSearch({ value, onChange, onPick, inputRef, error }: Props)
           Đang tìm…
         </p>
       )}
-      {current && !current.places.length && (
+      {current && !current.places.length && wanted !== sent && (
         <p role="status" className="mt-2 text-sm">
           {current.failed ? "Không tìm được địa điểm lúc này." : "Không thấy địa điểm nào."} Bạn vẫn có thể bấm “Gợi ý góc quay”.
         </p>

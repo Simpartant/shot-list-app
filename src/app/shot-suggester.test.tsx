@@ -1,9 +1,20 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, expect, test } from "vitest";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { ShotSuggester } from "./shot-suggester";
 
-afterEach(cleanup);
+const fetchMock = vi.fn(async (url: string) => {
+  if (url.includes("photon"))
+    return Response.json({ features: [{ properties: { name: "Chợ Bến Thành", osm_key: "amenity", osm_value: "marketplace", city: "TP HCM" } }] });
+  return Response.json({ query: { pages: { 1: { index: 1, title: "File:Cho.jpg", imageinfo: [{ thumburl: "https://upload.wikimedia.org/c.jpg", descriptionurl: "https://commons.wikimedia.org/wiki/File:Cho.jpg" }] } } } });
+});
+
+beforeEach(() => vi.stubGlobal("fetch", fetchMock));
+afterEach(() => {
+  cleanup();
+  fetchMock.mockClear();
+  vi.unstubAllGlobals();
+});
 
 function submit(value: string) {
   const input = screen.getByLabelText("Địa điểm quay");
@@ -52,4 +63,43 @@ test("chỉ đọc một dòng trạng thái ngắn, không đọc cả danh sá
   const status = screen.getByRole("status");
   expect(status.textContent).toBe("Có 5 gợi ý cho bãi biển");
   expect(status.querySelector("li")).toBeNull();
+});
+
+const type = (value: string) => fireEvent.change(screen.getByRole("combobox"), { target: { value } });
+
+test("chọn địa điểm bằng bàn phím thì có gợi ý đúng loại và ảnh", async () => {
+  render(<ShotSuggester />);
+  type("Chợ Bến");
+  await screen.findByRole("option");
+  fireEvent.keyDown(screen.getByRole("combobox"), { key: "ArrowDown" });
+  fireEvent.keyDown(screen.getByRole("combobox"), { key: "Enter" });
+  expect(screen.getByRole("heading", { level: 2 }).textContent).toBe("Chợ Bến Thành");
+  expect(screen.getByRole("button", { name: "Chợ" }).getAttribute("aria-pressed")).toBe("true");
+  expect(screen.queryByRole("option")).toBeNull();
+  expect(await screen.findByAltText("Cho")).toBeTruthy();
+});
+
+test("gõ tay rồi gửi thì không gọi ảnh", () => {
+  render(<ShotSuggester />);
+  submit("bãi biển");
+  expect(fetchMock).not.toHaveBeenCalled();
+});
+
+test("đổi loại và lọc theo chủ thể", () => {
+  render(<ShotSuggester />);
+  submit("sân bay");
+  fireEvent.click(screen.getByRole("button", { name: "Chợ" }));
+  expect(screen.getByText("Rổ rau quả")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Chi tiết" }));
+  expect(screen.getAllByRole("listitem")).toHaveLength(2);
+  expect(screen.getByRole("status").textContent).toBe("Có 2 gợi ý cho sân bay");
+});
+
+test("mất mạng thì báo, vẫn gửi tay được", async () => {
+  fetchMock.mockRejectedValueOnce(new TypeError("offline"));
+  render(<ShotSuggester />);
+  type("bãi biển");
+  expect(await screen.findByText(/Không tìm được địa điểm/)).toBeTruthy();
+  fireEvent.submit(screen.getByRole("combobox").closest("form")!);
+  expect(screen.getAllByRole("listitem")).toHaveLength(5);
 });

@@ -22,8 +22,15 @@ const BY_TAG: Record<string, PlaceType> = {
   "natural=wood": "nature",
   "landuse=forest": "nature",
   "waterway=waterfall": "nature",
-  "tourism=hotel": "indoor",
-  "amenity=restaurant": "indoor",
+  "amenity=restaurant": "restaurant",
+  "amenity=fast_food": "restaurant",
+  "amenity=food_court": "restaurant",
+  "tourism=hotel": "hotel",
+  "tourism=guest_house": "hotel",
+  "tourism=hostel": "hotel",
+  "tourism=motel": "hotel",
+  "tourism=resort": "hotel",
+  "leisure=resort": "hotel",
 };
 
 export function placeTypeFromOsm(key: string, value: string): PlaceType | null {

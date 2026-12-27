@@ -11,7 +11,14 @@ test.each([
   ["water", "lake", "lake"],
   ["man_made", "bridge", "landmark"],
   ["leisure", "park", "nature"],
-  ["tourism", "hotel", "indoor"],
+  ["tourism", "hotel", "hotel"],
+  ["tourism", "guest_house", "hotel"],
+  ["tourism", "hostel", "hotel"],
+  ["tourism", "motel", "hotel"],
+  ["leisure", "resort", "hotel"],
+  ["amenity", "restaurant", "restaurant"],
+  ["amenity", "fast_food", "restaurant"],
+  ["amenity", "food_court", "restaurant"],
   ["shop", "convenience", null],
 ])("%s=%s → %s", (key, value, expected) => {
   expect(placeTypeFromOsm(key, value)).toBe(expected);

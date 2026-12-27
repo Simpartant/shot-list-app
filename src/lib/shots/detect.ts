@@ -1,6 +1,6 @@
 export type PlaceType =
   | "cafe" | "beach" | "street" | "indoor" | "nature"
-  | "market" | "temple" | "church" | "lake" | "landmark";
+  | "market" | "temple" | "church" | "restaurant" | "hotel" | "lake" | "landmark";
 
 const KEYWORDS: Record<PlaceType, string[]> = {
   cafe: ["cà phê", "cafe", "café", "coffee"],
@@ -9,6 +9,8 @@ const KEYWORDS: Record<PlaceType, string[]> = {
   indoor: ["trong nhà", "phòng khách", "phòng ngủ", "nhà bếp", "căn hộ", "studio"],
   nature: ["rừng", "núi", "ngọn đồi", "đồi chè", "công viên", "thác", "suối", "vườn"],
   market: ["chợ"],
+  restaurant: ["nhà hàng", "quán ăn", "tiệm ăn", "quán phở", "quán cơm", "quán nhậu"],
+  hotel: ["khách sạn", "homestay", "resort", "nhà nghỉ"],
   temple: ["chùa", "đền", "nhà thờ họ", "nhà thờ tổ", "từ đường", "đền thánh trần", "đền thánh mẫu"],
   church: ["nhà thờ", "giáo xứ", "giáo họ", "đền thánh", "vương cung thánh đường"],
   lake: ["hồ", "bờ hồ", "hồ nước"],

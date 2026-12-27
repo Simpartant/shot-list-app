@@ -1,45 +1,21 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
-import type { ShootOrder } from "@/lib/shots/order";
 import type { Crew } from "@/lib/shots/shooting";
+import { Choice } from "./choice";
 
 const focus = "focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-plum";
-
-function Choice<Value extends string>({ name, legend, options, value, onChange }: {
-  name: string;
-  legend: string;
-  options: [Value, string][];
-  value: Value;
-  onChange: (value: Value) => void;
-}) {
-  return (
-    <fieldset className="mt-4">
-      <legend className="mb-1.5 text-sm font-semibold text-muted">{legend}</legend>
-      <div className="flex rounded-lg bg-ground p-0.5">
-        {options.map(([option, label]) => (
-          <label key={option} className="flex min-h-11 flex-1 cursor-pointer items-center justify-center rounded-md px-2 text-center text-sm has-checked:bg-white has-checked:font-semibold has-checked:shadow has-focus-visible:outline-3 has-focus-visible:outline-plum">
-            <input type="radio" name={name} checked={value === option} onChange={() => onChange(option)} className="sr-only" />
-            {label}
-          </label>
-        ))}
-      </div>
-    </fieldset>
-  );
-}
 
 type Props = {
   crew: Crew;
   onCrew: (crew: Crew) => void;
-  order: ShootOrder;
-  onOrder: (order: ShootOrder) => void;
   guides: boolean;
   onGuides: () => void;
   onClose: () => void;
   children?: ReactNode;
 };
 
-export function OptionsSheet({ crew, onCrew, order, onOrder, guides, onGuides, onClose, children }: Props) {
+export function OptionsSheet({ crew, onCrew, guides, onGuides, onClose, children }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
@@ -71,8 +47,9 @@ export function OptionsSheet({ crew, onCrew, order, onOrder, guides, onGuides, o
             Xong
           </button>
         </div>
-        <Choice name="crew" legend="Người quay" options={[["solo", "Một mình"], ["duo", "Có người quay giúp"]]} value={crew} onChange={onCrew} />
-        <Choice name="order" legend="Thứ tự quay" options={[["video", "Theo video"], ["easy", "Đỡ mất công"]]} value={order} onChange={onOrder} />
+        <div className="mt-4">
+          <Choice name="crew" legend="Người quay" options={[["solo", "Một mình"], ["duo", "Có người quay giúp"]]} value={crew} onChange={onCrew} />
+        </div>
         <button type="button" aria-pressed={guides} onClick={onGuides} className={`${focus} group mt-4 flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-lg text-left`}>
           Đường bố cục trên hình
           <span aria-hidden="true" className="flex h-6 w-10 shrink-0 items-center rounded-full bg-muted p-0.5 group-aria-pressed:justify-end group-aria-pressed:bg-plum">

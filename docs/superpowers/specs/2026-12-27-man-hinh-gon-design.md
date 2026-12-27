@@ -29,12 +29,15 @@ Danh sách cảnh: mỗi dòng có số trong vòng tròn màu theo nhóm, hình
 
 Chi tiết cảnh giữ: hình lớn, quay gì, cách quay, chuyển cảnh, bố cục. Bỏ nút "Đánh dấu đã quay" và công tắc đường bố cục ở đây vì đã có ở dòng và trong "Tùy chọn".
 
+## Thứ tự quay
+
+"Theo video" hoặc "Đỡ mất công" nằm ngay trên danh sách cảnh, không nằm trong "Tùy chọn", để người dùng thấy là có (chủ dự án đổi ngày 2026-12-27).
+
 ## Tùy chọn
 
 Bảng trượt từ dưới lên trên điện thoại, hộp giữa màn trên máy tính. Gồm:
 
 - Người quay: "Một mình" hoặc "Có người quay giúp".
-- Thứ tự quay: "Theo video" hoặc "Đỡ mất công".
 - Đường bố cục trên hình: bật, tắt.
 - "Lưu PDF" (chỉ trên điện thoại).
 

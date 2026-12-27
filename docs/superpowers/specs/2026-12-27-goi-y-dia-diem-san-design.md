@@ -12,10 +12,20 @@ Bổ sung cho `2026-12-27-doi-sang-nominatim-design.md`: nút "Tìm địa đi�
 
 1. Gõ từ 3 ký tự thì hiện ngay tối đa 5 nơi khớp trong danh sách có sẵn. Không gọi gì ra ngoài.
 2. Chọn một nơi thì có ngay gợi ý góc quay đúng loại và ảnh tham khảo, như chọn từ Nominatim.
-3. Nút "Tìm địa điểm" (tìm trên Nominatim) chỉ hiện khi gõ từ 3 ký tự mà không khớp nơi nào, khi danh sách tải lỗi, hoặc để thử lại sau lỗi tìm (chủ dự án đổi ngày 2026-12-27). Kết quả hiện thay cho danh sách có sẵn.
+3. Nút "Tìm địa điểm" (tìm trên Nominatim) chỉ hiện khi gõ từ 3 ký tự mà không khớp nơi nào, khi danh sách tải lỗi, hoặc để thử lại sau lỗi tìm (chủ dự án đổi ngày 2026-12-27). Kết quả bản đồ nối xuống dưới các gợi ý có sẵn, bỏ mục trùng (chủ dự án đổi ngày 2026-12-27).
 4. Sửa chữ thì quay về gợi ý từ danh sách.
 5. Không có gì khớp thì hiện "Chưa có trong danh sách." kèm nút "Tìm địa điểm".
-6. Phím Enter giữ như cũ.
+6. Phím Enter (chủ dự án đổi ngày 2026-12-27), phím trên bàn phím điện thoại ghi "Tìm kiếm":
+
+| Đang ở đâu | Bấm Enter |
+|---|---|
+| Đã chọn một dòng bằng phím mũi tên | lấy dòng đó |
+| Đang gõ, chưa chọn dòng nào | tìm trên Nominatim, hiện danh sách kết quả |
+| Vừa tìm xong, đang có kết quả | lấy dòng đầu tiên |
+| Không tìm thấy, hoặc mất mạng | ra 9 cảnh theo chữ đã gõ |
+| Gõ dưới 3 ký tự | ra 9 cảnh theo chữ đã gõ |
+
+7. Cuối danh sách gợi ý có sẵn luôn có dòng "Tìm “…” trên bản đồ", bấm vào thì tìm trên Nominatim.
 
 ## Cách khớp chữ
 

@@ -29,8 +29,13 @@ export function PlaceSearch({ value, onChange, onPick, inputRef, error, sent }: 
   const wanted = value.trim();
   const current = found?.query === wanted ? found : null;
   const local = useMemo(() => (index && wanted !== sent ? index.search(wanted) : []), [index, wanted, sent]);
-  const listed = searching ? [] : (current?.places ?? local);
+  const listed = useMemo(() => {
+    const extra = current?.places.filter((found) => !local.some((known) => known.name === found.name && found.area.startsWith(known.area)));
+    return [...local, ...(extra ?? [])];
+  }, [current, local]);
   const places = open ? listed : [];
+  const mapRow = open && (!current || current.failed) && !searching && local.length > 0 ? places.length : -1;
+  const rows = mapRow < 0 ? places.length : places.length + 1;
   const idle = wanted.length >= 3 && wanted !== sent && !searching;
   const unlisted = idle && !current && !local.length && (index !== null || listFailed);
   const retryable = idle && current?.failed;
@@ -82,19 +87,28 @@ export function PlaceSearch({ value, onChange, onPick, inputRef, error, sent }: 
     }
     if (event.key === "Escape") setOpen(false);
     if (event.key === "Enter") {
-      if (places[active]) {
+      if (active === mapRow && mapRow >= 0) {
         event.preventDefault();
-        pick(places[active]);
+        search();
+        return;
+      }
+      const place = places[active] ?? (current?.places.length ? places[0] : undefined);
+      if (place) {
+        event.preventDefault();
+        pick(place);
+      } else if (wanted.length >= 3 && wanted !== sent && !current) {
+        event.preventDefault();
+        if (!searching) search();
       } else {
         cancel();
         setOpen(false);
       }
       return;
     }
-    if (!places.length || (event.key !== "ArrowDown" && event.key !== "ArrowUp")) return;
+    if (!rows || (event.key !== "ArrowDown" && event.key !== "ArrowUp")) return;
     event.preventDefault();
     const step = event.key === "ArrowDown" ? 1 : -1;
-    setActive((i) => (i < 0 && step < 0 ? places.length - 1 : (i + step + places.length) % places.length));
+    setActive((i) => (i < 0 && step < 0 ? rows - 1 : (i + step + rows) % rows));
   }
 
   return (
@@ -104,10 +118,10 @@ export function PlaceSearch({ value, onChange, onPick, inputRef, error, sent }: 
           ref={inputRef}
           id="location"
           role="combobox"
-          aria-expanded={places.length > 0}
+          aria-expanded={rows > 0}
           aria-controls="place-options"
           aria-autocomplete="list"
-          aria-activedescendant={places[active] ? `place-${active}` : undefined}
+          aria-activedescendant={active >= 0 && active < rows ? `place-${active}` : undefined}
           value={value}
           onChange={(event) => {
             cancel();
@@ -125,7 +139,7 @@ export function PlaceSearch({ value, onChange, onPick, inputRef, error, sent }: 
           maxLength={100}
           placeholder="Ví dụ: Chợ Bến Thành"
           autoComplete="off"
-          enterKeyHint="go"
+          enterKeyHint="search"
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? "location-error location-note" : "location-note"}
           className="h-12 min-w-0 flex-1 rounded-lg bg-white px-3 text-base text-ink placeholder:text-muted focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white"
@@ -135,7 +149,7 @@ export function PlaceSearch({ value, onChange, onPick, inputRef, error, sent }: 
         id="place-options"
         role="listbox"
         aria-label="Địa điểm gợi ý"
-        hidden={!places.length}
+        hidden={!rows}
         className="absolute inset-x-0 top-13 z-10 overflow-hidden rounded-lg border-2 border-plum bg-white text-ink"
       >
         {places.map((place, i) => (
@@ -154,6 +168,18 @@ export function PlaceSearch({ value, onChange, onPick, inputRef, error, sent }: 
             </span>
           </li>
         ))}
+        {mapRow >= 0 && (
+          <li
+            id={`place-${mapRow}`}
+            role="option"
+            aria-selected={mapRow === active}
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={search}
+            className="min-h-11 cursor-pointer border-t border-plum/30 px-3 py-2 font-semibold break-words text-plum aria-selected:bg-ground hover:bg-ground"
+          >
+            Tìm “{wanted}” trên bản đồ
+          </li>
+        )}
       </ul>
       {error && (
         <p id="location-error" role="alert" className="mt-2 inline-block rounded bg-white px-2 py-1 text-sm font-semibold text-danger">
@@ -179,7 +205,7 @@ export function PlaceSearch({ value, onChange, onPick, inputRef, error, sent }: 
         </div>
       )}
       <p id="location-note" className="mt-1 text-xs text-white/80">
-        Khi bấm Tìm địa điểm, chữ bạn gõ được gửi tới Nominatim. Dữ liệu ©{" "}
+        Khi bạn tìm địa điểm, chữ đã gõ được gửi tới Nominatim. Dữ liệu ©{" "}
         <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="underline">
           OpenStreetMap
         </a>

@@ -1,6 +1,7 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { setDefaultAutoSelectFamilyAttemptTimeout } from "node:net";
 import { pathToFileURL } from "node:url";
+import { worshipType } from "../src/lib/places/worship.mjs";
 
 const ENDPOINTS = [
   "https://overpass-api.de/api/interpreter",
@@ -32,8 +33,8 @@ const FILTERS = [
   '["man_made"~"^(bridge|tower)$"]["wikidata"]',
 ];
 
-function typeOf(tags) {
-  if (tags.amenity === "place_of_worship") return "temple";
+function typeOf(tags, name) {
+  if (tags.amenity === "place_of_worship") return worshipType(tags.religion, name);
   if (tags.amenity === "marketplace") return "market";
   if (tags.natural === "beach") return "beach";
   if (tags.landuse === "reservoir" || ["lake", "reservoir"].includes(tags.water)) return "lake";
@@ -48,7 +49,7 @@ export function toEntry({ tags = {} }) {
   const name = (tags["name:vi"] ?? tags.name ?? "").normalize("NFC").replace(/\s+/g, " ").trim();
   if (!name || GENERIC.has(name.toLowerCase())) return null;
   if ((tags.highway || tags.railway || tags.route) && !tags.tourism) return null;
-  const type = typeOf(tags);
+  const type = typeOf(tags, name);
   return type && { name, type, famous: Boolean(tags.wikidata) };
 }
 

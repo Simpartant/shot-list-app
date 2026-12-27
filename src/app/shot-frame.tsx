@@ -90,6 +90,22 @@ const High = ({ children }: { children: ReactNode }) => (
   </>
 );
 
+const Cross = ({ x, y, s = 1, c = BROWN }: { x: number; y: number; s?: number; c?: string }) => (
+  <S c={c} w={4 * s} d={`M${x} ${y}v${22 * s}M${x - 7 * s} ${y + 7 * s}h${14 * s}`} />
+);
+
+const Chapel = ({ x, y, s = 1 }: { x: number; y: number; s?: number }) => (
+  <g transform={`translate(${x} ${y}) scale(${s})`}>
+    <F c={CREAM} d="M-70 0v-58l42-28v86zM70 0v-58l-42-28v86z" />
+    <R x={-28} y={-112} w={56} h={112} c={TAN} />
+    <F c={RED} d="M-34-112L0-150l34 38z" />
+    <Cross x={0} y={-172} />
+    <O x={0} y={-80} r={13} c={SEA} />
+    <F c={INK} d="M-13 0v-26q0-14 13-18 13 4 13 18V0z" />
+    <S c={SEA} w={9} d="M-48-20v-22M48-20v-22" />
+  </g>
+);
+
 const ART: Record<ShotId, ReactNode> = {
   "cafe-1": <><Bg c={SKY} /><R x={50} y={36} w={220} h={120} c={CREAM} /><R x={50} y={36} w={220} h={28} c={BROWN} /><Cup x={160} y={60} s={0.6} /><F c={RED} d="M50 64h220l8 22H42z" /><R x={140} y={96} w={40} h={60} c={INK} r={3} /><R x={66} y={96} w={58} h={40} c={SEA} r={3} /><R x={196} y={96} w={58} h={40} c={SEA} r={3} /><R x={0} y={156} w={320} h={24} c={STONE} /><S c={INK} w={4} d="M66 148h30M81 148v20M224 148h30M239 148v20" /></>,
   "cafe-2": <><Bg c={CREAM} /><F c={TAN} d="M0 180l60-84h200l60 84z" /><Window x={36} y={12} /><R x={196} y={50} w={96} h={46} c={BROWN} /><R x={208} y={34} w={22} h={16} c={INK} /><Cup x={262} y={50} s={0.4} /><R x={196} y={126} w={60} h={7} c={BROWN} r={3} /><S c={BROWN} w={4} d="M226 130v24" /><Cup x={226} y={126} s={0.35} /><Person x={172} y={134} s={0.8} /><S c={INK} w={2} d="M150 0v28" /><F c={YELLOW} d="M136 44q14-26 28 0z" /><R x={-12} y={148} w={172} h={44} c="#3b2a22" r={8} /><Cup x={62} y={154} s={1.9} /></>,
@@ -178,6 +194,15 @@ const ART: Record<ShotId, ReactNode> = {
   "temple-7": <><Bg c={CREAM} /><R x={16} y={0} w={22} h={180} c={RED} r={0} o={1} /><R x={282} y={0} w={22} h={180} c={RED} r={0} o={1} /><F c={TAN} o={1} d="M180 180q6-46 46-46t46 46z" /><S c={BROWN} w={3} o={1} d="M214 134V98M226 134V90M238 134V100" /><O x={214} y={98} r={4} c={ORANGE} o={1} /><O x={226} y={90} r={4} c={ORANGE} o={1} /><O x={238} y={100} r={4} c={ORANGE} o={1} /><S c={STONE} w={6} o={1} d="M226 82q-18-18 0-32t-4-30" /><Person x={108} y={170} s={2} c={BLUE} /><S c={SKIN} w={9} o={1} d="M126 108l52-4" /><S c={BROWN} w={3} o={1} d="M178 104l36-6" /></>,
   "temple-8": <><Bg c={SKY} /><R x={60} y={44} w={200} h={76} c={CREAM} />{range(5).map((i) => <R key={i} x={72 + i * 42} y={44} w={10} h={76} c={RED} />)}<Roof x={160} y={44} w={220} /><R x={0} y={120} w={320} h={60} c={STONE} /><F c={BLUE} d="M94 180q4-72 66-74t66 74z" /><O x={160} y={82} r={24} c={SKIN} /><F c={INK} d="M136 78q4-28 24-26t24 26q-24-16-48 0z" /><F c={SKIN} d="M159 112q-18 12-16 46h16zM161 112q18 12 16 46h-16z" /><S c={BROWN} w={2} d="M160 116v40" /><O x={278} y={70} r={34} c={YELLOW} o={0.3} /><R x={260} y={92} w={36} h={92} c={RED} r={4} /><F c={YELLOW} d="M278 50q18 24 0 40-18-16 0-40z" /></>,
   "temple-9": <><Bg c={STONE} /><O x={160} y={96} r={88} c={BROWN} /><O x={160} y={96} r={76} c={SEA} o={1} /><g transform="translate(160 62) scale(1 -1)" opacity="0.85"><Roof x={0} y={-50} w={90} /></g><S c={WHITE} w={2} o={0.7} d="M110 130h60M150 146h70M104 108h30" /><O x={206} y={128} r={9} c={GREEN} o={1} /></>,
+  "church-1": <><Bg c={SKY} /><Chapel x={160} y={176} s={0.94} /><R x={0} y={174} w={320} h={6} c={STONE} /></>,
+  "church-2": <><Bg c={SKY} /><R x={0} y={112} w={320} h={68} c={STONE} /><S c={WHITE} w={2} o={0.7} d="M20 180l90-68M110 180l50-68M200 180l8-68M0 146h320" /><Chapel x={220} y={132} s={0.66} /><Tree x={44} y={128} s={1.2} /><Tree x={96} y={118} c={GREEN} /></>,
+  "church-3": <><Bg c={STONE} /><S c={TAN} w={3} d="M0 44h80M240 44h80M0 92h80M240 92h80M0 140h80M240 140h80" /><F c={BROWN} d="M96 164V76q0-48 64-62 64 14 64 62v88z" /><S c={INK} w={4} d="M160 20v144" /><Cross x={160} y={34} c={CREAM} /><R x={0} y={164} w={320} h={16} c={TAN} /><Person x={160} y={170} s={1} c={BLUE} /></>,
+  "church-4": <><Bg c="#3b2a22" /><F c={SKY} d="M96 160V88q0-52 64-68 64 16 64 68v72z" /><Chapel x={160} y={136} s={0.5} /><R x={96} y={136} w={128} h={24} c={STONE} /><R x={0} y={160} w={320} h={20} c={STONE} /><Walker x={146} y={168} s={1.4} c={BLUE} /></>,
+  "church-5": <><Bg c={SKY} /><F c={CREAM} d="M0 8l262 90v18L0 176z" /><F c={STONE} d="M0 176l262-60h58v64H0z" />{[[30, 50, 86], [92, 70, 66], [146, 84, 48], [190, 93, 34], [226, 99, 22]].map(([x, y, h]) => <F key={x} c={SEA} d={`M${x} ${y + h}v${-h * 0.7}q0-${h * 0.3} ${h * 0.18}-${h * 0.3}q${h * 0.18} 4 ${h * 0.18} ${h * 0.34}v${h * 0.6}z`} />)}<Walker x={206} y={142} s={1.1} c={BLUE} /></>,
+  "church-6": <><Bg c={SKY} /><R x={0} y={136} w={320} h={44} c={STONE} /><Chapel x={232} y={152} s={0.85} /><R x={62} y={134} w={96} h={8} c={BROWN} r={3} /><S c={BROWN} w={5} d="M72 142v24M148 142v24M66 134v-30" /><O x={108} y={84} r={11} c={INK} /><F c={BLUE} d="M92 134v-22q0-14 14-14t14 14v10h24v34h-10v-22z" /></>,
+  "church-7": <><Bg c={INK} />{range(7).flatMap((column) => range(4).map((row) => <R key={`${column}-${row}`} x={8 + column * 44} y={8 + row * 42} w={40} h={38} c={[RED, SEA, YELLOW, GREEN, ORANGE][(column + row * 2) % 5]} r={4} />))}<O x={160} y={90} r={50} c={INK} /><O x={160} y={90} r={44} c={YELLOW} />{range(8).map((i) => <ellipse key={i} cx="160" cy="68" rx="10" ry="22" fill={i % 2 ? RED : SEA} transform={`rotate(${i * 45} 160 90)`} />)}<O x={160} y={90} r={10} c={CREAM} /></>,
+  "church-8": <><Bg c={BROWN} /><S c={TAN} w={4} d="M30 12h120v156H30zM170 12h120v156H170zM48 30h84v52H48zM188 30h84v52h-84zM48 100h84v50H48zM188 100h84v50h-84z" /><S c={INK} w={5} d="M160 0v180" /><O x={160} y={84} r={14} c={YELLOW} /><S c={YELLOW} w={7} d="M160 94a20 20 0 1 0 0.1 0" />{[[18, 168, 34], [58, 150, 24], [16, 122, 22], [70, 182, 28]].map(([x, y, r]) => <O key={x} x={x} y={y} r={r} c={x % 4 ? GREEN : DARKGREEN} />)}</>,
+  "church-9": <><Bg c={SEA} /><O x={232} y={50} r={20} c={WHITE} o={0.35} /><O x={256} y={56} r={14} c={WHITE} o={0.35} /><F c={INK} d="M36 180v-44l32-46 32 46v44z" /><Cross x={68} y={58} s={1.6} c={INK} /><O x={68} y={140} r={10} c={CREAM} /></>,
   "lake-6": <><Bg c={SKY} /><R x={0} y={78} w={320} h={62} c={SEA} r={0} o={1} /><R x={0} y={140} w={320} h={40} c={STONE} r={0} o={1} /><Tree x={30} y={142} s={1.3} c={DARKGREEN} /><Tree x={292} y={142} s={1.4} c={GREEN} /><Person x={107} y={170} s={1.3} c={BLUE} /></>,
   "lake-7": <><Bg c={SKY} /><R x={0} y={60} w={320} h={70} c={SEA} /><F c={DARKGREEN} d="M0 60q70-30 150-6t170-6v12z" /><R x={0} y={130} w={320} h={50} c="#dcead0" /><g transform="translate(-82 20) scale(0.95)"><R x={118} y={142} w={84} h={8} c={BROWN} r={3} /><S c={BROWN} w={5} d="M126 150v16M194 150v16M118 130h84" /><O x={154} y={96} r={9} c={INK} /><F c={RED} d="M143 142v-28q0-10 11-10t11 10v14h18v24h-9v-16h-31z" /></g></>,
   "lake-8": <><Bg c={SKY} /><R x={0} y={116} w={320} h={64} c={SEA} r={0} o={1} /><R x={0} y={150} w={320} h={30} c={TAN} r={0} o={1} /><R x={0} y={150} w={190} h={30} c={SEA} r={0} o={1} /><F c={BLUE} o={1} d="M196 150l6-44q-30-6-58 8l-6-8q34-28 70-20 30 8 26 34l-6 30z" /><O x={214} y={76} r={12} c={INK} o={1} /><F c={YELLOW} o={1} d="M118 122q14-10 22 0-10 10-22 0z" /></>,

@@ -39,7 +39,7 @@ test("gọi Nominatim với tiếng Việt, tối đa 5 kết quả, ưu tiên V
   const url = new URL(fetchMock.mock.calls[0][0]);
   expect(url.origin + url.pathname).toBe("https://nominatim.openstreetmap.org/search");
   expect(Object.fromEntries(url.searchParams)).toEqual({
-    q: "chợ", format: "jsonv2", limit: "5", addressdetails: "1", "accept-language": "vi", viewbox: "102,24,110,8",
+    q: "chợ", format: "jsonv2", limit: "5", addressdetails: "1", extratags: "1", "accept-language": "vi", viewbox: "102,24,110,8",
   });
 });
 

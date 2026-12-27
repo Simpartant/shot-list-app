@@ -1,4 +1,5 @@
 import { detectPlaceType, type PlaceType } from "@/lib/shots/detect";
+import { worshipType } from "./worship.mjs";
 
 export type Place = { name: string; area: string; type: PlaceType | null };
 
@@ -31,6 +32,11 @@ export function placeTypeFromOsm(key: string, value: string): PlaceType | null {
   return BY_TAG[`${key}=${value}`] ?? null;
 }
 
+function typeOf(key: string, value: string, name: string, religion?: string) {
+  if (key === "amenity" && value === "place_of_worship") return worshipType(religion, name);
+  return placeTypeFromOsm(key, value) ?? detectPlaceType(name);
+}
+
 const ENDPOINT = "https://nominatim.openstreetmap.org/search";
 const MIN_GAP_MS = 1000;
 
@@ -38,16 +44,17 @@ type Item = {
   name?: string;
   category?: string;
   type?: string;
+  extratags?: { religion?: string } | null;
   address?: Partial<Record<"city" | "town" | "state" | "county" | "country", string>>;
 };
 
 export function parsePlaces(data: unknown): Place[] {
   const places = new Map<string, Place>();
-  for (const { name, category = "", type = "", address = {} } of Array.isArray(data) ? (data as Item[]) : []) {
+  for (const { name, category = "", type = "", address = {}, extratags } of Array.isArray(data) ? (data as Item[]) : []) {
     if (!name) continue;
     const area = [address.city ?? address.town ?? address.state ?? address.county, address.country].filter(Boolean).join(", ");
     const id = `${name}|${area}`;
-    if (!places.has(id)) places.set(id, { name, area, type: placeTypeFromOsm(category, type) ?? detectPlaceType(name) });
+    if (!places.has(id)) places.set(id, { name, area, type: typeOf(category, type, name, extratags?.religion) });
   }
   return [...places.values()];
 }
@@ -72,7 +79,7 @@ export function createPlaceSearch() {
     if (wait > 0) await pause(wait, signal);
     lastCallAt = Date.now();
     const params = new URLSearchParams({
-      q: query, format: "jsonv2", limit: "5", addressdetails: "1", "accept-language": "vi", viewbox: "102,24,110,8",
+      q: query, format: "jsonv2", limit: "5", addressdetails: "1", extratags: "1", "accept-language": "vi", viewbox: "102,24,110,8",
     });
     const response = await fetch(`${ENDPOINT}?${params}`, { signal });
     if (!response.ok) throw new Error(`Nominatim ${response.status}`);

@@ -41,6 +41,8 @@ export const SHOT_PATHS: Partial<Record<ShotId, string>> = {
   "nature-4": ellipse(160, 90, 105, 68),
   "market-9": ellipse(160, 94, 74, 70),
   "temple-6": "M96 160V44H224V160",
+  "church-4": "M96 160V88Q96 36 160 20Q224 36 224 88V160",
+  "church-5": "M0 8L262 98M0 176L262 116",
   "landmark-8": "M101 39H219V137H101Z",
   "general-9": ellipse(160, 94, 100, 72),
 
@@ -60,6 +62,7 @@ export const SHOT_AREAS: Partial<Record<ShotId, GuideArea[]>> = {
   "beach-7": empty(130, 14, 180, 106),
   "street-6": empty(160, 18, 150, 146),
   "temple-3": empty(140, 14, 170, 152),
+  "church-9": empty(130, 12, 178, 112),
   "lake-7": empty(140, 40, 170, 126),
   "landmark-7": empty(96, 12, 150, 110),
 
@@ -74,6 +77,7 @@ export const SHOT_AREAS: Partial<Record<ShotId, GuideArea[]>> = {
   "market-6": depth([2, 134, 162, 42], [136, 70, 58, 62], [212, 14, 104, 116]),
   "market-8": depth([2, 50, 128, 126], [134, 74, 182, 70], [150, 8, 166, 62]),
   "temple-8": depth([256, 40, 58, 136], [90, 52, 140, 124], [50, 8, 200, 40]),
+  "church-8": depth([2, 96, 92, 80], [118, 52, 84, 84], [96, 6, 214, 40]),
   "lake-4": depth([16, 4, 252, 134], [4, 142, 312, 34], [234, 94, 80, 34]),
   "lake-5": depth([26, 66, 128, 110], [160, 92, 156, 84], [4, 58, 312, 30]),
   "general-5": depth([46, 88, 128, 88], [220, 92, 94, 56], [118, 30, 84, 66]),

@@ -25,7 +25,7 @@ function Standing({ x, size, angle, lowSubject }: { x: number; size: string; ang
   // [tâm đầu theo chiều dọc, bán kính đầu]
   const [headY, r] = full
     ? [feet - height * 0.85, height * 0.15]
-    : size === "Trung cảnh" ? [34, 11] : size === "Cận cảnh" ? [36, 20] : [50, 46];
+    : size === "Trung cảnh" ? [34, 11] : size === "Cận cảnh" ? [36, 20] : [50, 70];
   // Ngang tầm mắt: chân trời đi qua mắt. Góc thấp: chân trời thấp, vẫn ở trên bàn chân.
   const horizon = angle === "Góc thấp" ? feet - 6 : angle === "Góc cao" ? 14 : headY;
 
@@ -53,12 +53,12 @@ function Standing({ x, size, angle, lowSubject }: { x: number; size: string; ang
 }
 
 function TopDown({ x, size }: { x: number; size: string }) {
-  const scale = size === "Toàn cảnh" ? 0.6 : size === "Trung cảnh" ? 1 : size === "Cận cảnh" ? 1.6 : 2.8;
+  const scale = size === "Toàn cảnh" ? 0.6 : size === "Trung cảnh" ? 1 : size === "Cận cảnh" ? 1.6 : 6;
 
   return (
     <>
       {/* Mặt sàn nhìn thẳng từ trên: ô vuông, không có chân trời. */}
-      <path d="M20 0V90M40 0V90M60 0V90M80 0V90M100 0V90M120 0V90M140 0V90M0 15H160M0 45H160M0 75H160" stroke="currentColor" strokeOpacity="0.18" fill="none" />
+      <path d="M17.8 0V90M35.5 0V90M71.1 0V90M88.9 0V90M124.4 0V90M142.2 0V90M0 15H160M0 45H160M0 75H160" stroke="currentColor" strokeOpacity="0.18" fill="none" />
       <g transform={`translate(${x} 45) scale(${scale})`} fill="currentColor">
         <rect x="-17" y="-7" width="34" height="14" rx="7" fillOpacity="0.55" />
         <path d="M-6 7v4M6 7v4" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />

@@ -47,7 +47,6 @@ export function parsePlaces(data: unknown): Place[] {
 }
 
 export async function searchPlaces(query: string, signal: AbortSignal): Promise<Place[]> {
-  // lat/lon chỉ để ưu tiên kết quả quanh Việt Nam.
   const params = new URLSearchParams({ q: query, limit: "5", lat: "16", lon: "107" });
   const response = await fetch(`https://photon.komoot.io/api/?${params}`, { signal });
   if (!response.ok) throw new Error(`Photon ${response.status}`);

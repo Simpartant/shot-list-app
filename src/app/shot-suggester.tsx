@@ -13,10 +13,8 @@ import { ShotFrame } from "./shot-frame";
 import { StoryStrip } from "./story-strip";
 import { readType, saveType, useDoneShots } from "./use-done-shots";
 
-// picked: người dùng đã tự chọn loại, nên không báo "chưa nhận ra" nữa.
 type Result = Suggestion & { location: string; photoQuery: string | null; picked: boolean };
 
-// Cùng mốc với lớp `lg` của Tailwind.
 const WIDE = "(min-width: 64rem)";
 function watchWide(onChange: () => void) {
   const media = window.matchMedia?.(WIDE);
@@ -37,13 +35,10 @@ export function ShotSuggester() {
   const inputRef = useRef<HTMLInputElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const rows = useRef(new Map<ShotId, HTMLLIElement>());
-  // Chỉ cuộn và chuyển focus sau thao tác chọn cảnh, không làm khi mới có kết quả.
-  // Mỗi lần bấm là một object mới, nên chọn lại cảnh đang chọn vẫn chạy ngay.
   const [jump, setJump] = useState<{ id: ShotId; focus: boolean } | null>(null);
 
   const shots = result ? visibleShots(result.shots, filter) : [];
   const selected = shots.find((shot) => shot.id === selectedId);
-  // Chỉ chọn mặc định khi chưa có cảnh nào, để đánh dấu không làm nhảy cảnh.
   if (result && !selected) setSelectedId(defaultShot(shots, done));
 
   useLayoutEffect(() => {
@@ -62,7 +57,6 @@ export function ShotSuggester() {
     setError("");
     const saved = readType(name);
     reset({ location: name, photoQuery, picked: saved !== undefined, ...suggestShots(name, saved === undefined ? type : saved) });
-    // Cất bàn phím ảo để thấy kết quả.
     if (window.matchMedia?.("(pointer: coarse)").matches) inputRef.current?.blur();
   }
 
@@ -74,7 +68,6 @@ export function ShotSuggester() {
       inputRef.current?.focus();
       return;
     }
-    // Gửi lại đúng địa điểm đang xem thì giữ loại đã chọn và ảnh.
     if (value === result?.location) {
       setError("");
       if (window.matchMedia?.("(pointer: coarse)").matches) inputRef.current?.blur();
@@ -85,7 +78,6 @@ export function ShotSuggester() {
 
   function handlePick(place: Place) {
     setLocation(place.name);
-    // Thêm tên khu vực vào truy vấn thì Commons thường không trả ảnh nào.
     show(place.name, place.type, place.name);
   }
 

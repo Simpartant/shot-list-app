@@ -14,7 +14,6 @@ const KEYWORDS: Record<PlaceType, string[]> = {
   landmark: ["tòa nhà", "bảo tàng", "cây cầu", "ngọn tháp"],
 };
 
-// Bỏ dấu thì thành từ thông dụng khác ("cho", "chua", "den"), nên bắt buộc gõ đúng dấu.
 const ACCENT_REQUIRED = new Set(["chợ", "chùa", "đền", "hồ"]);
 
 const tokenize = (text: string) =>
@@ -33,13 +32,10 @@ export function detectPlaceType(input: string): PlaceType | null {
       const parts = tokenize(keyword);
       const at = words.findIndex((_, start) => {
         const window = words.slice(start, start + parts.length);
-        // Cụm gõ không dấu thì so không dấu; đã có dấu thì so đúng dấu.
         const unaccented = !ACCENT_REQUIRED.has(keyword) && window.every((word) => word === stripMarks(word));
         const matches =
           window.length === parts.length &&
           parts.every((part, i) => window[i] === (unaccented ? stripMarks(part) : part));
-        // "thành phố" là tên đơn vị hành chính, không phải đường phố.
-        // "Hồ" còn là họ người: "Hồ Chí Minh", "đường Hồ Tùng Mậu".
         if (keyword === "hồ" && (words[start + 1] === "chí" || words[start - 1] === "đường")) return false;
         return matches && !(keyword === "phố" && stripMarks(words[start - 1] ?? "") === "thanh");
       });

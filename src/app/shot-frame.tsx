@@ -1,4 +1,3 @@
-// Hình minh họa cho từng gợi ý, khung 320×180. Vẽ đúng thứ cần quay, không phải ảnh của địa điểm.
 import type { ReactNode } from "react";
 import type { ShotId } from "@/lib/shots/suggestions";
 
@@ -20,7 +19,6 @@ const S = ({ d, c, w = 3, o = 1 }: { d: string; c: string; w?: number; o?: numbe
   <path d={d} fill="none" stroke={c} strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" opacity={o} />
 );
 
-/** Người đứng; y là bàn chân. */
 const Person = ({ x, y, s = 1, c = INK }: { x: number; y: number; s?: number; c?: string }) => (
   <g transform={`translate(${x} ${y}) scale(${s})`} fill={c}>
     <circle cy="-52" r="7" />
@@ -28,7 +26,6 @@ const Person = ({ x, y, s = 1, c = INK }: { x: number; y: number; s?: number; c?
   </g>
 );
 
-/** Đầu và vai nhìn từ sau, làm tiền cảnh. */
 const Back = ({ x, c = INK }: { x: number; c?: string }) => (
   <g transform={`translate(${x} 180)`} fill={c}>
     <circle cy="-84" r="30" />
@@ -55,7 +52,6 @@ const Cup = ({ x, y, s = 1 }: { x: number; y: number; s?: number }) => (
 
 const Sun = ({ x, y }: { x: number; y: number }) => <O x={x} y={y} r={16} c={YELLOW} />;
 
-/** Mái đình chùa cong; y là mép mái. */
 const Roof = ({ x, y, w }: { x: number; y: number; w: number }) => (
   <F c={RED} d={`M${x - w / 2 - 14} ${y - 10}q14 12 30 10h${w - 32}q16 2 30-10q-10 16-20 20H${x - w / 2 + 6}q-10-4-20-20zM${x - w / 2 + 22} ${y}l14-22h${w - 72}l14 22z`} />
 );
@@ -78,7 +74,6 @@ const Window = ({ x, y }: { x: number; y: number }) => (
   </>
 );
 
-/** Nhìn chéo từ trên cao: còn một dải trời, mặt đất bị ép theo chiều dọc. */
 const High = ({ children }: { children: ReactNode }) => (
   <>
     <Bg c={SKY} />
